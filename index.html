@@ -4,17 +4,17 @@
 <head>
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="stylesheet" href="view/css/resume-cursor-effect.css">
-  <link rel="stylesheet" href="view/css/design.css?v=20261107">
-  <link rel="stylesheet" href="view/css/contact-upgrade.css">
-  <link rel="stylesheet" href="view/css/real-world-projects.css?v=20261107">
+  <link rel="stylesheet" href="view/css/design.css?v=20261130">
+  <link rel="stylesheet" href="view/css/contact-upgrade.css?v=20261130">
+  <link rel="stylesheet" href="view/css/real-world-projects.css?v=20261130">
   <link rel="stylesheet" href="view/css/education.css">
   <link rel="stylesheet" href="view/css/experience.css">
   <link rel="stylesheet" href="view/css/gallery.css">
   <link rel="stylesheet" href="view/css/motion.css">
-  <link rel="stylesheet" href="view/css/research.css?v=20261107">
+  <link rel="stylesheet" href="view/css/research.css?v=20261130">
   <!-- other-projects.css must load BEFORE project-discovery.css: the demo's
        .is-pdemo-* states win ties with the card styles. -->
-  <link rel="stylesheet" href="view/css/other-projects.css?v=20261107">
+  <link rel="stylesheet" href="view/css/other-projects.css?v=20261130">
   <link rel="stylesheet" href="view/css/project-discovery.css">
   <meta charset="UTF-8">
   <title>Abtahi Islam - Portfolio</title>
@@ -32,7 +32,7 @@
   <meta name="description"
     content="Abtahi Portfolio - Official portfolio website of Abtahi Islam, CSE student. Projects, skills, and contact information.">
   <title>Abtahi Portfolio | Abtahi Islam - CSE Student</title>
-  <script src="model/portfolio-data.js?v=20261107"></script>
+  <script src="model/portfolio-data.js?v=20261130"></script>
   <script src="controller/contact-form.js"></script>
 </head>
 
@@ -46,26 +46,25 @@
           </a>
         </div>
         <nav class="nav-links" aria-label="Primary navigation">
-          <a class="nav-link" data-target="home">Home</a>
-          <a class="nav-link" data-target="experience">Experience</a>
-          <a class="nav-link" data-target="education">Education</a>
-          <a class="nav-link" data-target="projects">Projects</a>
-          <a class="nav-link" data-target="research">Research</a>
-          <a class="nav-link" data-target="skills">Skills</a>
-          <a class="nav-link" data-target="certificates">Certificates</a>
-          <a class="nav-link" data-target="photo-gallery">Photo Gallery</a>
-          <a class="nav-link" data-target="contact">Contact</a>
+          <a class="nav-link" href="#home" data-target="home">Home</a>
+          <a class="nav-link" href="#experience" data-target="experience">Experience</a>
+          <a class="nav-link" href="#educational-history" data-target="education">Education</a>
+          <a class="nav-link" href="#research" data-target="research">Research</a>
+          <a class="nav-link" href="#skills" data-target="skills">Skills</a>
+          <a class="nav-link" href="#certificates" data-target="certificates">Certificates</a>
+          <a class="nav-link" href="#photo-gallery" data-target="photo-gallery">Photo Gallery</a>
+          <a class="nav-link" href="#contact" data-target="contact">Contact</a>
         </nav>
         <div class="nav-cta">
           <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode">
             <span class="theme-icon-light">☀️</span>
             <span class="theme-icon-dark">🌙</span>
           </button>
-          <button class="nav-cta-btn" data-scroll="projects">
-            <span>●</span>
+          <button type="button" class="nav-cta-btn" data-scroll="projects" aria-label="Go to Projects">
+            <span aria-hidden="true">●</span>
             Projects
           </button>
-          <button class="nav-toggle" aria-label="Open navigation">
+          <button type="button" class="nav-toggle" aria-label="Open navigation">
             <div class="nav-toggle-line"></div>
           </button>
         </div>
@@ -75,7 +74,6 @@
           <button class="nav-link-chip" data-target="home">Home</button>
           <button class="nav-link-chip" data-target="experience">Experience</button>
           <button class="nav-link-chip" data-target="education">Education</button>
-          <button class="nav-link-chip" data-target="projects">Projects</button>
           <button class="nav-link-chip" data-target="research">Research</button>
           <button class="nav-link-chip" data-target="skills">Skills</button>
           <button class="nav-link-chip" data-target="certificates">Certificates</button>
@@ -156,19 +154,19 @@
                   <div class="hero-highlight-stat-row">
                     <div class="hero-highlight-stat">
                       <div class="hero-highlight-stat-number">
-                        <a href="#projects" class="stat-value clickable-stat" data-stat="projects">14</a>
+                        <a href="#projects" class="stat-value clickable-stat" data-stat="projects">&ndash;</a>
                       </div>
                       <div class="hero-highlight-stat-label">Projects</div>
                     </div>
                     <div class="hero-highlight-stat">
                       <div class="hero-highlight-stat-number">
-                        <a href="#research" class="stat-value clickable-stat" data-stat="research">2</a>
+                        <a href="#research" class="stat-value clickable-stat" data-stat="research">&ndash;</a>
                       </div>
                       <div class="hero-highlight-stat-label">Research Works</div>
                     </div>
                     <div class="hero-highlight-stat">
                       <div class="hero-highlight-stat-number">
-                        <a href="#certificates" class="stat-value clickable-stat" data-stat="certificates">14</a>
+                        <a href="#certificates" class="stat-value clickable-stat" data-stat="certificates">&ndash;</a>
                       </div>
                       <div class="hero-highlight-stat-label">Certifications</div>
                     </div>
@@ -322,9 +320,14 @@
               Research contributions that bridge innovation, ethics, and practical implementation.
             </div>
           </div>
-          <!-- Rendered from portfolioData.research by controller/research.js -->
+          <!-- Rendered from portfolioData.research by controller/research.js:
+               summary line, All / Journals / Conferences / Books filter,
+               the publication list and (only when present) Ongoing Research. -->
           <p class="pub-summary" id="research-summary"></p>
+          <div class="pub-filters" id="research-filters"></div>
           <ol class="pub-list" id="research-list" aria-label="Publications, newest first"></ol>
+          <p class="pub-empty" id="research-empty" role="status" hidden></p>
+          <div class="pub-ongoing" id="research-ongoing" hidden></div>
         </div>
       </section>
 
@@ -511,7 +514,7 @@
                     </svg>
                   </span>
                   <div class="contact-label">Address</div>
-                  <div class="contact-value">6620 Sahapur, Ishwardi, Pabna, Bangladesh</div>
+                  <div class="contact-value" data-contact="address">Bashundhara R/A, Dhaka, Bangladesh</div>
                 </div>
               </div>
               <div class="contact-divider"></div>
@@ -632,11 +635,11 @@
           <div class="footer-nav-col">
             <div class="footer-col-label">Quick Links</div>
             <div class="footer-nav-links">
-              <a class="footer-nav-link nav-link" data-target="home">Home</a>
-              <a class="footer-nav-link nav-link" data-target="projects">Projects</a>
-              <a class="footer-nav-link nav-link" data-target="research">Research</a>
-              <a class="footer-nav-link nav-link" data-target="skills">Skills</a>
-              <a class="footer-nav-link nav-link" data-target="contact">Contact</a>
+              <a class="footer-nav-link nav-link" href="#home" data-target="home">Home</a>
+              <a class="footer-nav-link nav-link" href="#projects" data-target="projects">Projects</a>
+              <a class="footer-nav-link nav-link" href="#research" data-target="research">Research</a>
+              <a class="footer-nav-link nav-link" href="#skills" data-target="skills">Skills</a>
+              <a class="footer-nav-link nav-link" href="#contact" data-target="contact">Contact</a>
             </div>
           </div>
           <div class="footer-social-col">
@@ -686,20 +689,20 @@
   </div><!-- /page -->
 
   <script src="controller/view-repo-button.js"></script>
-  <script src="model/project-details.js?v=20261107"></script>
-  <script src="model/real-world-projects.js"></script>
+  <script src="model/project-details.js?v=20261130"></script>
+  <script src="model/real-world-projects.js?v=20261130"></script>
   <script src="controller/real-world-projects.js"></script>
-  <script src="controller/main.js?v=20261107"></script>
-  <script src="controller/project-filter.js?v=20261107"></script>
-  <script src="controller/card-tilt.js?v=20261107"></script>
-  <script src="controller/research.js?v=20261107"></script>
+  <script src="controller/main.js?v=20261130"></script>
+  <script src="controller/project-filter.js?v=20261130"></script>
+  <script src="controller/card-tilt.js?v=20261130"></script>
+  <script src="controller/research.js?v=20261130"></script>
   <script src="controller/project-discovery-demo.js"></script>
   <script src="controller/education.js"></script>
   <script src="controller/experience.js"></script>
   <script src="controller/gallery.js"></script>
   <script src="controller/resume-cursor-effect.js"></script>
   <script src="controller/scroll-to-top.js"></script>
-  <script src="controller/motion.js?v=20261107"></script>
+  <script src="controller/motion.js?v=20261130"></script>
 
   <button id="scroll-to-top" class="scroll-to-top" aria-label="Scroll to top">
     <svg class="scroll-to-top-icon" viewBox="0 0 24 24">
