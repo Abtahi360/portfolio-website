@@ -55,6 +55,7 @@
   /* ── DOM refs ────────────────────────────────────────────── */
   var navLinks = document.querySelectorAll(".nav-link");
   var navChips = document.querySelectorAll(".nav-link-chip");
+  var navCta = document.querySelectorAll(".nav-cta-btn[data-scroll]");
   var sections = {
     home: document.getElementById("home"),
     experience: document.getElementById("experience"),
@@ -448,20 +449,169 @@
   }
 
   /* ── Hero snapshot counts ────────────────────────────────────
-     <a data-stat="projects|research|certificates"> shows the real
-     length of its data source; the HTML number is only a fallback. */
+     <a data-stat="projects|research|certificates"> is filled from the
+     data on every load; index.html carries no number of its own.
+     Counts are of unique records, never of rendered DOM nodes:
+       projects      Real-World Solutions + Other Projects, de-duplicated
+                     by id/key and by normalised repository URL
+       research      published outputs only (type listed in
+                     researchCategories, not status "ongoing"),
+                     de-duplicated by normalised DOI, else by key/title
+       certificates  de-duplicated by id, else by file, else by title
+     Exposed as window.PortfolioStats for tests and future sections. */
+  function normRepo(url) {
+    return String(url || "").trim().toLowerCase()
+      .replace(/^https?:\/\//, "").replace(/^www\./, "")
+      .replace(/\.git$/, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
+  }
+
+  function normDoi(doi) {
+    return String(doi || "").trim().toLowerCase()
+      .replace(/^https?:\/\/(dx\.)?doi\.org\//, "").replace(/^doi:\s*/, "");
+  }
+
+  /* Counts items whose identity keys have not been seen. An item is a
+     duplicate when ANY of its keys was already used by an earlier item. */
+  function countUnique(items, keysOf) {
+    var seen = {};
+    var n = 0;
+    (items || []).forEach(function (item) {
+      if (!item) return;
+      var keys = keysOf(item).filter(Boolean);
+      if (!keys.length) return;
+      var dup = keys.some(function (k) { return seen[k]; });
+      keys.forEach(function (k) { seen[k] = true; });
+      if (!dup) n++;
+    });
+    return n;
+  }
+
+  function getUniqueProjectCount(data, rw) {
+    var all = (Array.isArray(rw) ? rw : []).concat(data && Array.isArray(data.projects) ? data.projects : []);
+    return countUnique(all, function (p) {
+      return [p.id || p.key ? "id:" + (p.id || p.key) : "", p.repoUrl ? "repo:" + normRepo(p.repoUrl) : ""];
+    });
+  }
+
+  function publishedTypes(data) {
+    var types = {};
+    ((data && data.researchCategories) || []).forEach(function (c) {
+      (c.types || []).forEach(function (t) { types[String(t).toLowerCase()] = true; });
+    });
+    return types;
+  }
+
+  function isPublished(pub, types) {
+    return !!(pub && pub.title && String(pub.status || "").toLowerCase() !== "ongoing" &&
+      types[String(pub.type || "").toLowerCase()]);
+  }
+
+  function getPublishedResearchCount(data) {
+    var types = publishedTypes(data);
+    var items = (data && Array.isArray(data.research) ? data.research : []).filter(function (p) { return isPublished(p, types); });
+    return countUnique(items, function (p) {
+      return [p.doi ? "doi:" + normDoi(p.doi) : "", p.key ? "key:" + p.key : "", "title:" + String(p.title).trim().toLowerCase()];
+    });
+  }
+
+  function getUniqueCertificateCount(data) {
+    return countUnique(data && data.certificates, function (c) {
+      return [c.id ? "id:" + c.id : "", c.image ? "file:" + String(c.image).trim().toLowerCase() : "",
+        c.title ? "title:" + String(c.title).trim().toLowerCase() : ""];
+    });
+  }
+
+  function heroCounts() {
+    var data = typeof portfolioData !== "undefined" ? portfolioData : null;
+    var rw = typeof realWorldProjects !== "undefined" ? realWorldProjects : [];
+    return {
+      projects: getUniqueProjectCount(data, rw),
+      research: getPublishedResearchCount(data),
+      certificates: getUniqueCertificateCount(data)
+    };
+  }
+
   function renderHeroStats() {
     if (typeof portfolioData === "undefined") return;
-    var rwCount = typeof realWorldProjects !== "undefined" && realWorldProjects ? realWorldProjects.length : 0;
-    var counts = {
-      projects: rwCount + (portfolioData.projects ? portfolioData.projects.length : 0),
-      research: portfolioData.research ? portfolioData.research.length : 0,
-      certificates: portfolioData.certificates ? portfolioData.certificates.length : 0
-    };
+    var counts = heroCounts();
     document.querySelectorAll("[data-stat]").forEach(function (el) {
       var key = el.getAttribute("data-stat");
-      if (Object.prototype.hasOwnProperty.call(counts, key) && counts[key] > 0) {
-        el.textContent = String(counts[key]);
+      if (!Object.prototype.hasOwnProperty.call(counts, key)) return;
+      el.textContent = String(counts[key]);
+      var label = el.closest(".hero-highlight-stat");
+      label = label ? label.querySelector(".hero-highlight-stat-label") : null;
+      if (label) el.setAttribute("aria-label", counts[key] + " " + label.textContent.trim() + ": go to section");
+    });
+  }
+
+  window.PortfolioStats = {
+    getUniqueProjectCount: getUniqueProjectCount,
+    getPublishedResearchCount: getPublishedResearchCount,
+    getUniqueCertificateCount: getUniqueCertificateCount,
+    counts: heroCounts,
+    normRepo: normRepo,
+    normDoi: normDoi
+  };
+
+  /* ── Contact: address + optional academic profiles ──────────
+     portfolioData.contact.address replaces the fallback text in
+     [data-contact="address"]; each non-empty profile URL adds one
+     button to the Contact card and one link to the footer.     */
+  var PROFILE_META = {
+    orcid: {
+      label: "ORCID",
+      aria: "ORCID iD profile",
+      svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">' +
+        '<path d="M12 0C5.372 0 0 5.372 0 12s5.372 12 12 12 12-5.372 12-12S18.628 0 12 0zM7.369 4.378c.525 0 .947.431.947.947s-.422.947-.947.947a.95.95 0 0 1-.947-.947c0-.525.422-.947.947-.947zm-.722 3.038h1.444v10.041H6.647V7.416zm3.562 0h3.9c3.712 0 5.344 2.653 5.344 5.025 0 2.578-2.016 5.025-5.325 5.025h-3.919V7.416zm1.444 1.303v7.444h2.297c3.272 0 4.022-2.484 4.022-3.722 0-2.016-1.284-3.722-4.097-3.722h-2.222z"/></svg>'
+    },
+    researchgate: {
+      label: "ResearchGate",
+      aria: "ResearchGate profile",
+      svg: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+        '<text x="12" y="16.5" text-anchor="middle" font-family="Georgia, serif" font-size="12" font-weight="700" fill="currentColor">R<tspan font-size="9" dy="-3">G</tspan></text></svg>'
+    }
+  };
+
+  function isHttpsUrl(url) {
+    return /^https:\/\/[^\s"'<>]+$/.test(String(url || ""));
+  }
+
+  function renderContact() {
+    if (typeof portfolioData === "undefined" || !portfolioData.contact) return;
+    var contact = portfolioData.contact;
+    if (contact.address) {
+      document.querySelectorAll('[data-contact="address"]').forEach(function (el) {
+        el.textContent = contact.address;
+      });
+    }
+    var profiles = contact.profiles || {};
+    var row = document.querySelector(".contact-social-row");
+    var footer = document.querySelector(".footer-social-links");
+    Object.keys(PROFILE_META).forEach(function (id) {
+      var url = profiles[id];
+      if (!isHttpsUrl(url)) return; /* unverified / empty: render nothing */
+      var meta = PROFILE_META[id];
+      if (row && !row.querySelector(".social-" + id)) {
+        var a = document.createElement("a");
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.className = "social-icon-btn social-" + id;
+        a.setAttribute("aria-label", meta.aria + " (opens in a new tab)");
+        a.title = meta.label;
+        a.innerHTML = meta.svg;
+        row.appendChild(a);
+      }
+      if (footer && !footer.querySelector(".social-" + id)) {
+        var f = document.createElement("a");
+        f.href = url;
+        f.target = "_blank";
+        f.rel = "noopener noreferrer";
+        f.className = "footer-social-btn social-" + id;
+        f.setAttribute("aria-label", meta.aria + " (opens in a new tab)");
+        f.innerHTML = meta.svg.replace(/width="18" height="18"/, 'width="16" height="16"');
+        f.appendChild(document.createTextNode(meta.label));
+        footer.appendChild(f);
       }
     });
   }
@@ -489,13 +639,19 @@
       portfolioData.certificates.forEach(function (cert) {
         var div = document.createElement("div");
         div.className = "cert-card card" + (cert.premium ? " card-premium" : "");
+        if (cert.id) div.setAttribute("data-cert-id", cert.id);
+        var isPdf = /\.pdf($|[?#])/i.test(String(cert.image || ""));
         div.innerHTML =
-          '<div class="cert-title">' + cert.title + "</div>" +
-          '<div class="cert-meta">' + cert.meta + "</div>" +
-          '<div class="cert-skills"><span>Skills:</span> ' + cert.skills + "</div>" +
+          (cert.category ? '<div class="cert-category">' + eduEsc(cert.category) + "</div>" : "") +
+          '<div class="cert-title">' + eduEsc(cert.title) + "</div>" +
+          '<div class="cert-meta">' + eduEsc(cert.meta) + "</div>" +
+          (cert.skills ? '<div class="cert-skills"><span>Skills:</span> ' + eduEsc(cert.skills) + "</div>" : "") +
+          (cert.note ? '<div class="cert-skills cert-note">' + eduEsc(cert.note) + "</div>" : "") +
           '<div class="research-actions">' +
-          '<a href="' + cert.image + '" class="link-pill" target="_blank" rel="noopener">' +
-          '<span class="link-icon">⬇</span> View Certificate</a>' +
+          '<a href="' + eduEsc(cert.image) + '" class="link-pill cert-view-link" target="_blank" rel="noopener noreferrer"' +
+          ' aria-label="View certificate: ' + eduEsc(cert.title) + (isPdf ? " (PDF, opens in a new tab)" : " (opens in a new tab)") + '">' +
+          "View Certificate" + (isPdf ? ' <span class="cert-format">PDF</span>' : "") +
+          ' <span class="link-icon" aria-hidden="true">↗</span></a>' +
           "</div>";
         certGrid.appendChild(div);
       });
@@ -503,11 +659,48 @@
   }
 
   /* ── Navigation ──────────────────────────────────────────── */
+  /* Content above the target (reveal animations, lazy images) can change
+     height while the smooth scroll runs, so the target is re-measured
+     when scrolling settles and corrected (at most twice).              */
+  var SCROLL_OFFSET = 82;
+  var scrollFix = null;
+
   function scrollToSection(id) {
     var el = sections[id];
     if (!el) return;
-    var rect = el.getBoundingClientRect();
-    window.scrollTo({ top: window.pageYOffset + rect.top - 82, behavior: "smooth" });
+    var target = function () { return window.pageYOffset + el.getBoundingClientRect().top - SCROLL_OFFSET; };
+    window.scrollTo({ top: target(), behavior: "smooth" });
+
+    if (scrollFix) scrollFix.cancel();
+    var tries = 0;
+    var timer = null;
+    var settle = function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        var miss = el.getBoundingClientRect().top - SCROLL_OFFSET;
+        if (Math.abs(miss) > 4 && tries < 2) {
+          tries++;
+          window.scrollTo({ top: target(), behavior: "smooth" });
+        } else {
+          cancel();
+        }
+      }, 140);
+    };
+    var cancel = function () {
+      clearTimeout(timer);
+      window.removeEventListener("scroll", settle);
+      window.removeEventListener("wheel", cancel);
+      window.removeEventListener("touchstart", cancel);
+      window.removeEventListener("keydown", cancel);
+      scrollFix = null;
+    };
+    window.addEventListener("scroll", settle, { passive: true });
+    /* the user taking over the scroll ends any correction */
+    window.addEventListener("wheel", cancel, { passive: true });
+    window.addEventListener("touchstart", cancel, { passive: true });
+    window.addEventListener("keydown", cancel);
+    scrollFix = { cancel: cancel };
+    settle();
   }
 
   function setActiveNav(id) {
@@ -521,6 +714,13 @@
     });
     navChips.forEach(function (chip) {
       chip.classList.toggle("active", chip.getAttribute("data-target") === id);
+    });
+    /* Projects has no entry in the primary nav: its shortcut beside the
+       theme switch carries the "you are here" state instead. */
+    navCta.forEach(function (btn) {
+      var on = btn.getAttribute("data-scroll") === id;
+      btn.classList.toggle("active", on);
+      on ? btn.setAttribute("aria-current", "location") : btn.removeAttribute("aria-current");
     });
   }
 
@@ -538,8 +738,10 @@
   }
 
   navLinks.forEach(function (link) {
-    link.addEventListener("click", function () {
+    link.addEventListener("click", function (event) {
       var target = link.getAttribute("data-target");
+      /* href="#…" keeps the links keyboard-reachable; JS supplies the offset scroll */
+      if (sections[target] && event && typeof event.preventDefault === "function") event.preventDefault();
       setActiveNav(target);
       scrollToSection(target);
     });
@@ -556,7 +758,10 @@
 
   document.querySelectorAll("[data-scroll]").forEach(function (btn) {
     btn.addEventListener("click", function () {
-      scrollToSection(btn.getAttribute("data-scroll"));
+      var target = btn.getAttribute("data-scroll");
+      setActiveNav(target);
+      scrollToSection(target);
+      mobileNavOpen(false);
     });
   });
 
@@ -642,6 +847,9 @@
         var clone = card.cloneNode(true);
         clone.classList.add("cert-clone");
         clone.setAttribute("aria-hidden", "true");
+        clone.removeAttribute("data-cert-id"); /* the copy is decoration, not a record */
+        /* aria-hidden copies must not be reachable by Tab either */
+        clone.querySelectorAll("a, button").forEach(function (el) { el.setAttribute("tabindex", "-1"); });
         certGrid.appendChild(clone);
       });
     }
@@ -717,6 +925,7 @@
   renderSkills();
   renderPortfolioContent();
   renderHeroStats();
+  renderContact();
 
   // Re-init dynamic components
   if (typeof initViewRepoButtons === "function") initViewRepoButtons();
