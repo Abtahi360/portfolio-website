@@ -323,6 +323,192 @@ var projectDetails = {
     <h3>Purpose of This Repository</h3>
     <p>The main purpose of this project is to automate repetitive document-to-Excel tasks, improve efficiency, and make unstructured text data easy to use for analysis, applications, and research.</p>
   `
+  },
+  "ftp-media-content-portal": {
+    title: "FTP Media Content Portal",
+    body: `
+      <h3>Overview</h3>
+      <p>A full-stack PHP web application that works as an FTP-style media portal for an ISP. The ISP stores movies, music, software, eBooks and other files; subscribers (Members) can browse, search, filter and download them without creating an account.</p>
+      <h3>Objective</h3>
+      <p>Give an ISP one place to publish and manage downloadable media, with separate permissions for the people who run it and an easy, login-free experience for subscribers.</p>
+      <h3>Roles</h3>
+      <ul>
+        <li><b>Admin:</b> dashboard with live counts, add/remove Moderators, upload or delete any content, manage all requests.</li>
+        <li><b>Moderator:</b> upload content, delete own uploads, review requests and mark them fulfilled or rejected.</li>
+        <li><b>Member (no login):</b> browse by category and sub-category, live search, download, and submit content requests.</li>
+      </ul>
+      <h3>Main Features</h3>
+      <ul>
+        <li>AJAX live search with a 350&nbsp;ms debounce and AJAX request updates without page reloads.</li>
+        <li>Files are streamed by PHP so the stored path is never exposed; a download counter increments per real download.</li>
+        <li>JSON endpoints in <code>api/</code> for categories, search, moderator list and request handling.</li>
+      </ul>
+      <h3>Security</h3>
+      <ul>
+        <li>Prepared statements for every query, <code>htmlspecialchars()</code> on output and a CSRF token on every form.</li>
+        <li>bcrypt password hashing and a &ldquo;Remember Me&rdquo; token stored only as a SHA-256 hash.</li>
+        <li>Upload checks with <code>finfo</code> MIME detection, an extension whitelist and a 100&nbsp;MB limit.</li>
+      </ul>
+      <h3>Architecture</h3>
+      <p>Procedural PHP MVC without a framework: <code>views/</code> &rarr; <code>controllers/</code> &rarr; <code>models/</code> on MySQL/MariaDB, with plain JavaScript (XMLHttpRequest) on the front end.</p>
+      <h3>Team</h3>
+      <p>Built as a four-student group assignment for the Web Technologies course (CSE 4101, Spring 2025&ndash;2026); each student implemented one module (authentication, admin, moderator, member area).</p>
+    `
+  },
+  "amusement-park-management": {
+    title: "Amusement Park Management (C# WinForms)",
+    body: `
+      <h3>Overview</h3>
+      <p>A Windows Forms desktop application for running an amusement park's day-to-day records, connected to a SQL Server database through ADO.NET.</p>
+      <h3>Main Features</h3>
+      <ul>
+        <li><b>Customers:</b> new-customer registration and login before ordering.</li>
+        <li><b>Rides:</b> add rides (name, id, price, availability) and list them in a data grid.</li>
+        <li><b>Tickets:</b> pick rides from the catalogue and place an order.</li>
+        <li><b>Picnic booking:</b> submit reservations and review submitted bookings.</li>
+        <li><b>Staff:</b> staff login and an employee list where records can be added and viewed.</li>
+      </ul>
+      <h3>Implementation</h3>
+      <ul>
+        <li>One form per workflow (home, rides, tickets, picnic, employees) navigated from a main menu.</li>
+        <li><code>SqlConnection</code> / <code>SqlCommand</code> data access with parameterised inserts for ride records.</li>
+        <li>Input checks for missing fields with message-box feedback.</li>
+      </ul>
+      <h3>Technology Stack</h3>
+      <ul>
+        <li>C# on .NET Framework 4.7.2</li>
+        <li>Windows Forms</li>
+        <li>Microsoft SQL Server (Express)</li>
+      </ul>
+    `
+  },
+  "robot-mascot-studio": {
+    title: "Robot Mascot Studio",
+    body: `
+      <h3>Overview</h3>
+      <p>An original, stylised robot character built as a real, editable 3D asset. Geometry, materials, rig and animation are all generated procedurally from a single Python script inside Blender, which saves an editable <code>.blend</code> source and a web-ready <code>.glb</code>.</p>
+      <h3>What It Includes</h3>
+      <ul>
+        <li>Editable Blender source with 140 named parts and 13 PBR materials (no image textures).</li>
+        <li>41-bone rig with four animation clips: Idle, Wave, Explain and Point.</li>
+        <li>Three morph targets for facial expressions (Happy, Talk, Flat).</li>
+        <li>A 2.97&nbsp;MB GLB that passes the glTF Validator with 0 errors.</li>
+      </ul>
+      <h3>Studio Viewer</h3>
+      <ul>
+        <li>Three.js viewer with 360&deg; orbit, clamped zoom, and Motion, Face and View controls.</li>
+        <li>Asset-details panel with live stats read from the loaded GLB.</li>
+        <li>Responsive from 390&nbsp;px phones to 1440&nbsp;px desktops, with keyboard controls and reduced-motion support.</li>
+        <li>Works offline: Three.js r170 is vendored, with no CDN dependency.</li>
+      </ul>
+      <h3>Technology Stack</h3>
+      <ul>
+        <li>Blender 4.5 LTS (Python <code>bpy</code>), Cycles renders</li>
+        <li>Three.js, glTF 2.0 / GLB</li>
+        <li>Node.js tooling with Puppeteer browser QA</li>
+      </ul>
+    `
+  },
+  "global-population-analysis-r": {
+    title: "Global Population Growth & Pressure Analysis in R",
+    body: `
+      <h3>Overview</h3>
+      <p>A complete R data-science workflow on Worldometer's population table for 234 countries and territories: population, yearly change, density, fertility rate, median age, urban share and world share.</p>
+      <h3>Objectives</h3>
+      <ul>
+        <li>Predict annual population growth from demographic and spatial features.</li>
+        <li>Classify each country's population pressure as Low, Moderate or High.</li>
+      </ul>
+      <h3>Workflow</h3>
+      <ul>
+        <li><b>Scraping:</b> <code>Scraping.R</code> extracts the country table and saves a CSV.</li>
+        <li><b>Cleaning:</b> missing values, duplicates, numeric conversion and winsorised outliers.</li>
+        <li><b>Feature engineering:</b> Dependency Pressure Index, Urban Stress Index and log-scaled density and population.</li>
+        <li><b>Pressure score:</b> a weighted composite (CPPS) used to label Low / Moderate / High.</li>
+        <li><b>Models:</b> Linear Regression, Decision Tree, Random Forest and optional XGBoost for growth; Logistic Regression, Decision Tree, Random Forest, SVM (RBF) and optional XGBoost for pressure class.</li>
+        <li><b>Evaluation:</b> MAE, MSE, RMSE, R&sup2; and CV-R&sup2;; accuracy, precision, recall, F1 and CV accuracy.</li>
+      </ul>
+      <h3>Outputs</h3>
+      <p>Twelve figures and a cleaned, labelled dataset saved in <code>project_outputs_R/</code>.</p>
+      <h3>Technology Stack</h3>
+      <p>R with tidyverse, caret, randomForest, rpart, e1071 and xgboost (optional); rvest for scraping.</p>
+    `
+  },
+  "news-presenter-portfolio": {
+    title: "News Presenter Portfolio Website",
+    body: `
+      <h3>Overview</h3>
+      <p>A single-page portfolio website for a news presenter and broadcast journalist, styled like a broadcast lower-third with an &ldquo;On Air&rdquo; hero and a scrolling news ticker.</p>
+      <h3>Main Features</h3>
+      <ul>
+        <li>Sections for About, Programs, Experience, Skills, Achievements, Training, Gallery and Contact.</li>
+        <li>All content lives in one data file (<code>js/data.js</code>) and is rendered by <code>js/render.js</code>, so updates need no HTML edits.</li>
+        <li>Light and dark themes, a custom cursor and resume view / download.</li>
+      </ul>
+      <h3>Implementation</h3>
+      <p>Vanilla HTML, CSS and JavaScript with no framework. Styles are split into base, layout, components, sections, theme and responsive layers. Deployed on Vercel.</p>
+    `
+  },
+  "python-mini-projects": {
+    title: "Python Mini Projects & Games",
+    body: `
+      <h3>Overview</h3>
+      <p>A collection of beginner-to-intermediate Python programs that practise loops, conditionals, functions, string handling and file storage, plus a few small games and apps kept in their own repositories.</p>
+      <h3>The Ten Mini Projects</h3>
+      <ul>
+        <li><b>Number Guessing Game:</b> three difficulty levels, hints, scoring and statistics.</li>
+        <li><b>To-Do List:</b> JSON file storage and priority levels.</li>
+        <li><b>Calculator:</b> multiple operations, history and continuous mode.</li>
+        <li><b>Palindrome Checker</b> and <b>Fibonacci Generator</b> (with memoisation).</li>
+        <li><b>Countdown Timer:</b> presets and progress bars.</li>
+        <li><b>Password Generator:</b> strength checker and batch mode.</li>
+        <li><b>Email Slicer:</b> regex validation and provider detection.</li>
+        <li><b>Rock Paper Scissors</b> and a multi-category <b>Quiz Game</b>.</li>
+      </ul>
+      <h3>Related Games &amp; Apps</h3>
+      <ul>
+        <li><b>Treasure Island:</b> a branching text adventure with multiple endings and input validation.</li>
+        <li><b>Pizza Deliveries:</b> an order system that prices size and toppings.</li>
+        <li><b>Love Calculator:</b> a light-hearted name-based score using string operations.</li>
+        <li><b>Ghost Prank:</b> a full-screen Pygame jump scare with sound.</li>
+      </ul>
+    `
+  },
+  "cpp-dsa-labs": {
+    title: "C++ Data Structures & Algorithms Labs",
+    body: `
+      <h3>Overview</h3>
+      <p>A set of C++ lab programs for core data-structure and algorithm topics. Most read their input from text files so the same program can be run on different data.</p>
+      <h3>What&rsquo;s Included</h3>
+      <ul>
+        <li><b>Graph Algorithms:</b> directed and undirected graphs with adjacency lists, plus in-degree, out-degree and degree calculation.</li>
+        <li><b>Adjacency Matrix:</b> directed and undirected graphs built from a file and printed as a matrix.</li>
+        <li><b>Weighted Graphs:</b> weighted adjacency matrices that use INF (99999) for missing edges.</li>
+        <li><b>Sorting Benchmark:</b> random data generation, insertion sort and a merge routine timed with <code>std::chrono</code>.</li>
+        <li><b>Linear Search Data Processor:</b> generates 100,000 random integers, writes and reads them from a file, then reports every match.</li>
+        <li><b>Matrix Operations:</b> 3&times;3 addition, transpose and multiplication.</li>
+        <li><b>Expression Validator:</b> checks arithmetic assignments and unary expressions such as <code>++X</code> against custom rules.</li>
+      </ul>
+      <h3>Concepts</h3>
+      <p>Graph representation, STL containers, file I/O, time complexity and string parsing in C++.</p>
+    `
+  },
+  "meal-expense-tracker": {
+    title: "Meal & Expense Tracker",
+    body: `
+      <h3>Overview</h3>
+      <p>A monthly Excel workbook used by a shared house to record grocery spending (&ldquo;bazar&rdquo;) and meal counts and to settle balances at the end of the month.</p>
+      <h3>How It Works</h3>
+      <ul>
+        <li>Each member enters daily grocery spending in taka and daily meal counts.</li>
+        <li>The sheet totals each member's contribution and meals, then the month's totals.</li>
+        <li><b>Meal Rate</b> = Total Bazar &divide; Total Meal.</li>
+        <li><b>Amount Eaten</b> = member's meals &times; Meal Rate, rounded up to whole taka.</li>
+        <li><b>Due / Rest</b> = contribution &minus; amount eaten: positive means the member receives money, negative means they pay.</li>
+      </ul>
+      <h3>Design</h3>
+      <p>One sheet per month, with layouts for both four- and five-member months and bilingual (Bengali / English) labels.</p>
+    `
   }
 };
 
@@ -367,6 +553,71 @@ function initProjectModal() {
     return !!(key && Object.prototype.hasOwnProperty.call(projectDetails, key) && projectDetails[key]);
   }
 
+  /* Repository / live / related links come from portfolioData.projects
+     (the card's own record), so each URL has exactly one source. */
+  function projectRecord(key) {
+    if (typeof portfolioData === "undefined" || !portfolioData || !Array.isArray(portfolioData.projects)) {
+      return null;
+    }
+    for (var i = 0; i < portfolioData.projects.length; i++) {
+      if (portfolioData.projects[i] && portfolioData.projects[i].key === key) return portfolioData.projects[i];
+    }
+    return null;
+  }
+
+  function linkItem(href, label, primary) {
+    var a = document.createElement("a");
+    a.className = "pd-link" + (primary ? " pd-link--primary" : "");
+    a.href = href;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    var text = document.createElement("span");
+    text.textContent = label;
+    var icon = document.createElement("span");
+    icon.className = "pd-link-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = "↗";
+    var sr = document.createElement("span");
+    sr.className = "visually-hidden";
+    sr.textContent = " (opens in a new tab)";
+    a.appendChild(text);
+    a.appendChild(icon);
+    a.appendChild(sr);
+    return a;
+  }
+
+  function appendLinks(key) {
+    var rec = projectRecord(key);
+    if (!rec) return;
+    var related = Array.isArray(rec.relatedRepos) ? rec.relatedRepos.filter(function (r) { return r && r.url; }) : [];
+    if (!rec.repoUrl && !rec.liveLink && !related.length) return;
+    var section = document.createElement("section");
+    section.className = "pd-links";
+    var h = document.createElement("h3");
+    h.textContent = "Links";
+    section.appendChild(h);
+    var row = document.createElement("div");
+    row.className = "pd-link-row";
+    if (rec.repoUrl) row.appendChild(linkItem(rec.repoUrl, "GitHub repository", true));
+    if (rec.liveLink) row.appendChild(linkItem(rec.liveLink, "Live demo", false));
+    section.appendChild(row);
+    if (related.length) {
+      var h4 = document.createElement("h4");
+      h4.className = "pd-related-title";
+      h4.textContent = "Related repositories";
+      section.appendChild(h4);
+      var ul = document.createElement("ul");
+      ul.className = "pd-related";
+      related.forEach(function (r) {
+        var li = document.createElement("li");
+        li.appendChild(linkItem(r.url, r.title || r.url, false));
+        ul.appendChild(li);
+      });
+      section.appendChild(ul);
+    }
+    bodyEl.appendChild(section);
+  }
+
   function renderDetails(key) {
     if (!hasDetails(key)) {
       return false;
@@ -374,6 +625,7 @@ function initProjectModal() {
     var data = projectDetails[key];
     titleEl.textContent = data.title || "";
     bodyEl.innerHTML = data.body || "";
+    appendLinks(key);
     bodyEl.scrollTop = 0;
     if (panel) panel.scrollTop = 0;
     return true;

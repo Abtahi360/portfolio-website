@@ -137,7 +137,7 @@ describe("Category filter", () => {
       data.projectGroups.map((g) => [g.label, data.projects.filter((p) => p.group === g.id).length])
     );
     expect(chips().map((b) => [text(b.querySelector(".xp-filter-label")), Number(text(b.querySelector(".xp-filter-count")))])).toEqual(expected);
-    expect(expected).toEqual([["All", 12], ["AI & ML", 4], ["Software & Web", 6], ["Systems & Engineering", 2]]);
+    expect(expected).toEqual([["All", 20], ["AI & ML", 5], ["Software & Web", 13], ["Systems & Engineering", 2]]);
   });
 
   test("chips are pressed-state buttons inside a labelled group", () => {
@@ -154,12 +154,12 @@ describe("Category filter", () => {
     const ml = chips().find((b) => b.getAttribute("data-filter") === "ml");
     ml.click();
     const visible = cards().filter((c) => !c.hidden);
-    expect(visible).toHaveLength(4);
+    expect(visible).toHaveLength(5);
     visible.forEach((c) => expect(c.getAttribute("data-group")).toBe("ml"));
-    expect(cards().filter((c) => c.hidden).length).toBe(8);
+    expect(cards().filter((c) => c.hidden).length).toBe(15);
     expect(ml.getAttribute("aria-pressed")).toBe("true");
     expect(chips().filter((b) => b.getAttribute("aria-pressed") === "true")).toHaveLength(1);
-    expect(text(document.querySelector(".xp-filter-status"))).toBe("Showing 4 of 12 projects");
+    expect(text(document.querySelector(".xp-filter-status"))).toBe("Showing 5 of 20 projects");
 
     chips()[0].click();
     expect(cards().every((c) => !c.hidden)).toBe(true);
@@ -181,7 +181,7 @@ describe("Category filter", () => {
     document.startViewTransition = start;
     chips().find((b) => b.getAttribute("data-filter") === "software").click();
     expect(start).not.toHaveBeenCalled();
-    expect(cards().filter((c) => !c.hidden)).toHaveLength(6);
+    expect(cards().filter((c) => !c.hidden)).toHaveLength(13);
     delete document.startViewTransition;
   });
 });
