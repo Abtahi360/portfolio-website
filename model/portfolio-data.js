@@ -272,7 +272,10 @@ const portfolioData = {
         { src: "view/assets/Images/projects/network-topology-simulation-2.webp", alt: "Packet Tracer router-based inter-switch topology with the simulation event list" }
       ],
       description: "Educational Packet Tracer labs: multi-level topology and router-based inter-switch communication.",
-      repoUrl: "https://github.com/Abtahi360/Network-Topology-Simulation-with-Cisco-Packet-Tracer"
+      repoUrl: "https://github.com/Abtahi360/Network-Topology-Simulation-with-Cisco-Packet-Tracer",
+      relatedRepos: [
+        { title: "Beginner-Friendly Network Simulation (hubs, switches, cable types)", url: "https://github.com/Abtahi360/Beginner-Friendly-Network-Simulation-with-Cisco-Packet-Tracer" }
+      ]
     },
     {
       key: "autocad-electrical-diagrams",
@@ -321,14 +324,144 @@ const portfolioData = {
       ],
       description: "Text-file based bookstore app with admin/user panels, cart & payment simulation.",
       repoUrl: "https://github.com/Abtahi360/Boi_Jatra"
+    },
+    /* ── Added 2026-11-30 from the public GitHub repositories ──────────
+       Every description below is taken from the repository's README or
+       source. "Concept illustration" thumbnails are labelled as such in
+       their alt text; the rest are genuine screenshots / outputs.
+       relatedRepos: extra repositories folded into a collection card
+       (listed with links in the details dialog, not counted separately). */
+    {
+      key: "ftp-media-content-portal",
+      kicker: "Web Application",
+      title: "FTP Media Content Portal",
+      tags: ["PHP", "MySQL", "JavaScript (AJAX)"],
+      group: "software",
+      media: [
+        { src: "view/assets/Images/projects/ftp-media-content-portal-1.webp", alt: "Concept illustration of the portal: category tabs, live search and downloadable content cards beside the Views, Controllers and Models request flow" }
+      ],
+      description: "Group-built PHP MVC media portal for an ISP: members browse, live-search and download files while admins and moderators manage content and requests.",
+      repoUrl: "https://github.com/Abtahi360/ftp-server-project"
+    },
+    {
+      key: "amusement-park-management",
+      kicker: "Desktop App",
+      title: "Amusement Park Management",
+      tags: ["C#", "WinForms", "SQL Server"],
+      group: "software",
+      media: [
+        { src: "view/assets/Images/projects/amusement-park-management-1.webp", alt: "Concept illustration of the Windows Forms ride list: Ride Name, Ride id, Price and Available fields above a data grid, with Rides, Tickets, Picnic booking and Employees navigation" }
+      ],
+      description: "Windows Forms application for an amusement park: customer sign-up, ride catalogue, ticket orders, picnic reservations and staff records stored in SQL Server.",
+      repoUrl: "https://github.com/Abtahi360/Amusement-Park-Project"
+    },
+    {
+      key: "robot-mascot-studio",
+      kicker: "3D Graphics",
+      title: "Robot Mascot Studio",
+      tags: ["Blender Python", "Three.js", "glTF"],
+      group: "software",
+      media: [
+        { src: "view/assets/Images/projects/robot-mascot-studio-1.webp", alt: "Three.js studio viewer showing the white-and-copper robot mascot with Motion, Face and View controls" },
+        { src: "view/assets/Images/projects/robot-mascot-studio-2.webp", alt: "Front Cycles render of the robot mascot" }
+      ],
+      description: "Original rigged, animated 3D robot built procedurally from one Blender Python script, exported to GLB and presented in an interactive Three.js viewer.",
+      repoUrl: "https://github.com/Abtahi360/Premium-cute-robot-mascot-3D-character"
+    },
+    {
+      key: "global-population-analysis-r",
+      kicker: "Data Science",
+      title: "Global Population Growth & Pressure Analysis",
+      tags: ["R", "Machine Learning", "Web Scraping"],
+      group: "ml",
+      media: [
+        { src: "view/assets/Images/projects/global-population-analysis-r-1.webp", alt: "Bar chart from the R analysis ranking the 20 fastest-growing countries by annual growth rate" },
+        { src: "view/assets/Images/projects/global-population-analysis-r-2.webp", alt: "Grouped bar chart comparing precision and recall of four population-pressure classifiers" }
+      ],
+      description: "End-to-end R workflow on Worldometer data for 234 countries: scraping, cleaning, EDA, a custom population-pressure score and model comparison.",
+      repoUrl: "https://github.com/Abtahi360/Global-Population-Growth-and-Pressure-Analysis-in-R",
+      relatedRepos: [
+        { title: "Worldometer Population Data Scraper in R", url: "https://github.com/Abtahi360/Worldometer-Population-Data-Scraper-in-R" }
+      ]
+    },
+    {
+      key: "news-presenter-portfolio",
+      kicker: "Web Development",
+      title: "News Presenter Portfolio Website",
+      tags: ["HTML", "CSS", "JavaScript"],
+      group: "software",
+      media: [
+        { src: "view/assets/Images/projects/news-presenter-portfolio-1.webp", alt: "Home screen of the live news presenter portfolio with a broadcast-style hero, profile photo and news ticker" }
+      ],
+      description: "Data-driven single-page portfolio for a broadcast journalist, built with vanilla HTML, CSS and JavaScript and rendered from one data file.",
+      repoUrl: "https://github.com/Abtahi360/portfolio-for-kamran",
+      liveLink: "https://portfolio-for-kamran.vercel.app"
+    },
+    {
+      key: "python-mini-projects",
+      kicker: "Python Collection",
+      title: "Python Mini Projects & Games",
+      tags: ["Python", "CLI", "Pygame"],
+      group: "software",
+      media: [
+        { src: "view/assets/Images/projects/python-mini-projects-1.webp", alt: "Concept illustration of a terminal running the Python mini projects beside a list of the included games and apps" }
+      ],
+      description: "Ten beginner-friendly console projects plus small games and apps: a guessing game, to-do list, password generator, quiz, text adventure and a Pygame prank.",
+      repoUrl: "https://github.com/Abtahi360/python-mini-projects",
+      relatedRepos: [
+        { title: "Treasure Island Adventure Game", url: "https://github.com/Abtahi360/Treasure-Island-Adventure-Game" },
+        { title: "Python Pizza Deliveries", url: "https://github.com/Abtahi360/Python_Pizza_Deliveries" },
+        { title: "Love Calculator", url: "https://github.com/Abtahi360/Love_Calculator" },
+        { title: "Ghost Prank", url: "https://github.com/Abtahi360/Ghost-Prank" }
+      ]
+    },
+    {
+      key: "cpp-dsa-labs",
+      kicker: "Algorithms",
+      title: "C++ Data Structures & Algorithms Labs",
+      tags: ["C++", "Graphs", "Sorting"],
+      group: "software",
+      media: [
+        { src: "view/assets/Images/projects/cpp-dsa-labs-1.webp", alt: "Concept illustration of a four-node directed graph beside its adjacency-matrix console output" }
+      ],
+      description: "C++ lab programs for graph representation, degree calculation, sorting benchmarks, linear search, matrix operations and expression validation.",
+      repoUrl: "https://github.com/Abtahi360/Graph-Algorithms",
+      relatedRepos: [
+        { title: "Graph Adjacency Matrix Implementation", url: "https://github.com/Abtahi360/Graph-Adjacency-Matrix-Implementation" },
+        { title: "Weighted Graph Using Matrix", url: "https://github.com/Abtahi360/Weighted-Graph-Using-Matrix" },
+        { title: "Sorting Benchmark with Random Data", url: "https://github.com/Abtahi360/Sorting-Benchmark-with-Random-Data" },
+        { title: "Linear Search Data Processor", url: "https://github.com/Abtahi360/LinearSearchDataProcessor" },
+        { title: "Matrix Operations", url: "https://github.com/Abtahi360/MatrixOperations" },
+        { title: "C++ Expression Validator", url: "https://github.com/Abtahi360/C-Expression-Validator-Arithmetic-Unary-Expression-Checker" }
+      ]
+    },
+    {
+      key: "meal-expense-tracker",
+      kicker: "Spreadsheet Automation",
+      title: "Meal & Expense Tracker",
+      tags: ["Excel", "Formulas"],
+      group: "software",
+      media: [
+        { src: "view/assets/Images/projects/meal-expense-tracker-1.webp", alt: "Concept illustration of the workbook: daily grocery and meal entries with Total Bazar, Total Meal, Meal Rate and Due/Rest summaries" }
+      ],
+      description: "Shared-house Excel workbook that logs daily grocery spending and meals, then calculates the monthly meal rate and what each member pays or receives.",
+      repoUrl: "https://github.com/Abtahi360/Meal-Expense-Tracker"
     }
   ],
   /* ── Research & Publications ──────────────────────────────────────────────
-     Rendered by controller/research.js in array order (newest first).
+     Rendered by controller/research.js, newest first by `date` (entries with
+     no date keep their array order after the dated ones).
      Only verified metadata belongs here: leave a field out rather than guess.
      A missing year, author list or DOI is simply not shown, and the APA
      "Cite" button only appears when authors, year and venue are all known.
-       type          Journal | Conference | Preprint | ...
+       type          Journal | Conference | Book | Book Chapter | Preprint
+                     (drives the All / Journals / Conferences / Books filter
+                     and the hero "Research Works" count)
+       status        omit for published work; "ongoing" moves an entry into the
+                     "Ongoing Research" list and keeps it out of the count
+       articleNumber article number for journals that use one instead of pages
+       links.article publisher's article page
+       certificateId id of a record in `certificates` that belongs to this paper
        authors       full names in publication order (selfName is emphasised)
        citationAuthors  APA author string, used by the Cite button
        citationTitle    APA sentence-case title (optional; falls back to title)
@@ -337,7 +470,52 @@ const portfolioData = {
        contribution  your own part of the work
        doi           bare DOI (10.xxxx/...); links.researchgate is optional */
   selfName: "Abtahi Islam",
+  /* Research filter tabs (after "All") and the publication types each one
+     holds. A type listed here counts as a published output in the hero
+     "Research Works" number; anything else (e.g. Preprint) does not. */
+  researchCategories: [
+    { id: "journal", label: "Journals", types: ["Journal"] },
+    { id: "conference", label: "Conferences", types: ["Conference"] },
+    { id: "book", label: "Books", types: ["Book", "Book Chapter"] }
+  ],
   research: [
+    {
+      /* Metadata and abstract: Crossref record for the DOI (publisher-deposited). */
+      key: "federated-learning-cancer-informatics-2026",
+      type: "Journal",
+      year: 2026,
+      date: "2026-11-26",
+      title: "Federated Learning for Cancer Diagnosis in Low-Resource Settings: Evidence, Barriers and Clinical Translation",
+      citationTitle: "Federated learning for cancer diagnosis in low-resource settings: Evidence, barriers and clinical translation",
+      authors: [
+        "Abtahi Islam",
+        "Sowhanur Rahman Nirob",
+        "Md. Owafeeuzzaman Patwary",
+        "Priya Rani Das",
+        "Dipta Gomes",
+        "Md. Reazul Islam",
+        "Nibras Ahmed",
+        "Firoz Ahmed",
+        "Mohd Nizam Husen"
+      ],
+      citationAuthors: "Islam, A., Nirob, S. R., Patwary, M. O., Das, P. R., Gomes, D., Islam, M. R., Ahmed, N., Ahmed, F., & Husen, M. N.",
+      venue: "Informatics",
+      publisher: "MDPI",
+      issn: "2227-9709",
+      volume: 13,
+      issue: 12,
+      articleNumber: "204",
+      facts: ["Review article", "Open Access · CC BY 4.0", "38 records synthesised"],
+      tldr: "Federated cancer-diagnosis models often performed close to centralized baselines, but only on simulated partitions of public data; none of the core studies reported external, prospective or workflow-level validation.",
+      methods: ["Narrative review", "PRISMA 2020-informed reporting", "PubMed, Scopus, IEEE Xplore, Web of Science"],
+      abstract: "Federated learning (FL) allows institutions to train shared models without pooling raw patient data, but keeping data local does not by itself guarantee privacy, clinical validity, or deployability. This narrative review, informed by PRISMA 2020 reporting items, examines the evidence, barriers, and clinical readiness of FL-based cancer diagnosis, with particular attention to low-resource settings. Searches of PubMed, Scopus, IEEE Xplore, and Web of Science (January 2021 to June 2026) yielded 38 records for synthesis. Eleven were primary or directly relevant studies of federated oncology readiness: nine simulated FL evaluations, one real institutional infrastructure prototype without verified cross-site training, and one privacy-aware cancer-diagnostic study without a reported federated-client configuration. The other 27 were contextual records, comprising 15 FL-focused reviews and 12 records on oncology AI and low-resource care. The core studies addressed skin, nail, breast, lung, brain, hematological, and endometrial cancers, and none reported external, prospective, or workflow-level validation. Within-study comparisons often showed FL performance close to a centralized baseline, but only on simulated partitions of public data. Calibration, patient-level data separation, privacy accounting, and computational cost were inconsistently reported. We compare aggregation and privacy mechanisms, propose a minimum clinical-evaluation set, map the evidence onto a preliminary six-stage clinical-readiness framework, and outline research priorities for resource-constrained oncology.",
+      keywords: ["Federated learning", "Cancer diagnosis", "Oncology AI", "Privacy-preserving learning", "Low-resource healthcare"],
+      doi: "10.3390/informatics13120204",
+      links: {
+        article: "https://www.mdpi.com/2227-9709/13/12/204"
+      },
+      certificateId: "cert-informatics-4632825-acceptance"
+    },
     {
       key: "ai-ethics-academic-work",
       type: "Journal",
@@ -389,6 +567,20 @@ const portfolioData = {
 
   certificates: [
     {
+      /* Verified from the PDF itself: MDPI "Certificate of Acceptance" for
+         manuscript informatics-4632825, accepted in Informatics on
+         23 November 2026. Linked from research[].certificateId. */
+      id: "cert-informatics-4632825-acceptance",
+      title: "Certificate of Acceptance – Informatics (MDPI)",
+      meta: "MDPI · Informatics - November 2026",
+      category: "Publication",
+      note: "Manuscript informatics-4632825, “Federated Learning for Cancer Diagnosis in Low-Resource Settings: Evidence, Barriers and Clinical Translation”, accepted 23 November 2026.",
+      image: "view/assets/Images/Acceptance-Certificate-informatics-4632825.pdf",
+      premium: true
+    },
+    {
+      id: "cert-code-to-cloud-practical-devops-with-aws",
+
       title: "Code to Cloud: Practical DevOps with AWS",
       meta: "Cloudly Infotech Limited - May 2026",
       skills: "DevOps Fundamentals, AWS Cloud Services, CI/CD Pipelines, Deployment Workflows, Cloud Infrastructure, Cloud-based Application Deployment.",
@@ -396,6 +588,8 @@ const portfolioData = {
       premium: true
     },
     {
+      id: "cert-certificate-program-in-applied-ai-statistics-to-nlp",
+
       title: "Certificate Program in Applied AI (Statistics to NLP)",
       meta: "HCL GUVI - April 2026",
       skills: "Artificial Intelligence, Statistics, Natural Language Processing (NLP), Data Analysis, Text Processing.",
@@ -403,24 +597,32 @@ const portfolioData = {
       premium: true
     },
     {
+      id: "cert-network-smarter-with-ai",
+
       title: "Network Smarter with AI",
       meta: "Grameenphone Academy - April 2026",
       skills: "Artificial Intelligence, AI Networking Concepts, Network Optimization, Problem Solving",
       image: "view/assets/Images/Network Smarter with AI.png"
     },
     {
+      id: "cert-ai-powered-communication",
+
       title: "AI-Powered Communication",
       meta: "Grameenphone Academy - April 2026",
       skills: "Artificial Intelligence, AI Communication, Digital Communication, Smart Communication Systems, Communication Technology",
       image: "view/assets/Images/AI-Powered Communication.png"
     },
     {
+      id: "cert-android-course-build-3-applications-from-scratch-with-java",
+
       title: "Android Course Build 3 Applications from Scratch with Java",
       meta: "Udemy - May 2025",
       skills: "Java, Android Development, Mobile Application Development, Object-Oriented Programming (OOP), UI/UX Implementation.",
       image: "https://www.udemy.com/certificate/UC-9f75f1ea-f89c-456c-83ff-4073415177c4/"
     },
     {
+      id: "cert-spring-boot-4-spring-7-hibernate-for-beginners",
+
       title: "Spring Boot 4, Spring 7 & Hibernate for Beginners",
       meta: "Udemy - January 2026",
       skills: "Spring Boot 3, Spring Framework 6, REST API development, Spring MVC, Spring Security, MySQL + Hibernate/JPA, Maven, Thymeleaf, IntelliJ IDEA, Backend Architecture, AOP Logging.",
@@ -428,54 +630,85 @@ const portfolioData = {
       premium: true
     },
     {
+      id: "cert-scrum-master-certification",
+
       title: "Scrum Master Certification",
       meta: "Udemy - September 2025",
       skills: "Scrum, Agile Methodologies, Project Management, Project Planning, Team Leadership, Communication, Problem Solving.",
       image: "view/assets/Images/Scrum Master Certification.jpg"
     },
     {
+      id: "cert-java-complete-course-using-visual-studio-code",
+
       title: "Java Complete Course Using Visual Studio Code",
       meta: "Udemy - July 2025",
       skills: "Java, Object-Oriented Programming (OOP), Microsoft Visual Studio Code, Microsoft Visual Studio Code, Debugging & Code Optimization, Software Development Fundamentals.",
       image: "view/assets/Images/Java Complete Course Using Visual Studio Code.jpg"
     },
     {
+      id: "cert-it-essentials-pc-hardware-and-software",
+
       title: "IT Essentials: PC Hardware and Software",
       meta: "Cisco Networking Academy - June 2023",
       skills: "Computer Hardware Troubleshooting · Operating Systems · Networking Concepts · IT Support Basics.",
       image: "view/assets/Images/IT Essentials PC Hardware and Software.jpg"
     },
     {
+      id: "cert-computer-hardware-basics",
+
       title: "Computer Hardware Basics",
       meta: "Cisco Networking Academy - November 2025",
       skills: "Computer Hardware Basics.",
       image: "view/assets/Images/Computer Hardware Basics.jpg"
     },
     {
+      id: "cert-introduction-to-2d-animation",
+
       title: "Introduction to 2D Animation",
       meta: "Grameenphone Academy - November 2025",
       skills: "2D Animation · Animation Principles · Adobe Animate · Digital Illustration.",
       image: "view/assets/Images/Introduction to 2D Animation.jpg"
     },
     {
+      id: "cert-gemini-certified-university-student",
+
       title: "Gemini Certified University Student",
       meta: "Google - November 2025",
       skills: "Google AI · Prompting and AI Usage · Responsible AI",
       image: "view/assets/Images/Gemini Certified University Student.jpg"
     },
     {
+      id: "cert-critical-thinking-in-the-ai-era",
+
       title: "Critical Thinking in the AI Era",
       meta: "HP LIFE - February 2026",
       skills: "Critical Thinking · Fact-checking · AI Literacy · Analytical Thinking.",
       image: "view/assets/Images/Critical Thinking in the AI Era.png"
     },
     {
+      id: "cert-agile-project-management",
+
       title: "Agile Project Management",
       meta: "HP LIFE - February 2026",
       skills: "Agile Project Management · Agile Methodologies · Scrum · Project Planning · Digital Business",
       image: "view/assets/Images/Agile Project Management.png"
     }
   ],
+
+  /* ── Contact ──────────────────────────────────────────────────────────────
+     address  shown in the Contact card (controller/main.js; index.html carries
+              the same text as the no-JS fallback)
+     profiles extra academic profiles rendered beside GitHub / LinkedIn /
+              Facebook / Email in the Contact card and footer. A profile with
+              an empty url is NOT rendered: fill researchgate only with the
+              verified profile address (https://www.researchgate.net/profile/...). */
+  contact: {
+    address: "Bashundhara R/A, Dhaka, Bangladesh",
+    profiles: {
+      orcid: "https://orcid.org/0009-0000-0788-9090",
+      researchgate: ""
+    }
+  },
 
   /* ── Photo Gallery ────────────────────────────────────────────────────────
      Media is NOT listed here. It is discovered at runtime from the public Google
