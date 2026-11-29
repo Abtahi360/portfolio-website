@@ -2378,3 +2378,178 @@ html:not([data-theme="dark"]) .theme-icon-dark {
         height: 18px;
     }
 }
+/* ================================================================
+   Interaction states (2026-11-30)
+   Pointer, hover, focus-visible and pressed states for controls that
+   previously gave little or no feedback. Static labels/badges are
+   deliberately left without pointer styling.
+   ================================================================ */
+
+/* ── Projects shortcut (the only nav entry for Projects) ───────── */
+.nav-cta-btn span { transition: transform var(--transition-fast), box-shadow var(--transition-fast); }
+.nav-cta-btn:hover span { transform: scale(1.15); }
+.nav-cta-btn:active { transform: translateY(0); box-shadow: none; }
+.nav-cta-btn.active {
+    border-color: var(--color-secondary-end);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+.nav-cta-btn.active span { box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.22); border-radius: 50%; }
+[data-theme="dark"] .nav-cta-btn:hover,
+[data-theme="dark"] .nav-cta-btn.active {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.14);
+}
+
+.nav-cta-btn:focus-visible,
+.nav-toggle:focus-visible,
+.theme-toggle:focus-visible,
+.nav-link-chip:focus-visible,
+.nav-links .nav-link:focus-visible,
+.footer-nav-link:focus-visible,
+.link-pill:focus-visible,
+.cert-view-more-btn:focus-visible,
+.social-icon-btn:focus-visible,
+.footer-social-btn:focus-visible,
+.clickable-stat:focus-visible,
+.scroll-to-top:focus-visible {
+    outline: 2px solid var(--color-accent-text);
+    outline-offset: 3px;
+}
+.nav-links .nav-link { text-decoration: none; }
+.nav-links .nav-link:focus-visible { border-radius: 4px; }
+.footer-nav-link { text-decoration: none; cursor: pointer; }
+
+.nav-link-chip:active,
+.link-pill:active,
+.cert-view-more-btn:active { transform: translateY(1px); box-shadow: none; }
+
+/* ── Snapshot tiles: the whole tile is the link target ─────────── */
+.hero-highlight-stat {
+    position: relative;
+    transition: border-color var(--transition-fast), background var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+.clickable-stat {
+    color: inherit;
+    text-decoration: none;
+    font-variant-numeric: tabular-nums;
+    border-radius: 4px;
+}
+.clickable-stat::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+}
+.hero-highlight-stat:has(.clickable-stat) { cursor: pointer; }
+.hero-highlight-stat:has(.clickable-stat:hover) {
+    border-color: var(--color-secondary-end);
+    background: rgba(37, 99, 235, 0.06);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.12);
+}
+.hero-highlight-stat:has(.clickable-stat:hover) .hero-highlight-stat-number { color: var(--color-secondary-end); }
+.hero-highlight-stat:has(.clickable-stat:active) { transform: translateY(0); box-shadow: none; }
+[data-theme="dark"] .hero-highlight-stat:has(.clickable-stat:hover) {
+    border-color: var(--color-accent);
+    background: rgba(34, 211, 238, 0.07);
+}
+[data-theme="dark"] .hero-highlight-stat:has(.clickable-stat:hover) .hero-highlight-stat-number { color: var(--color-accent); }
+
+/* ── Certificates ─────────────────────────────────────────────── */
+.cert-category {
+    align-self: flex-start;
+    padding: 2px 9px;
+    border-radius: var(--radius-pill);
+    background: rgba(14, 116, 144, 0.1);
+    color: var(--color-accent-text);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+[data-theme="dark"] .cert-category { background: rgba(34, 211, 238, 0.12); }
+.cert-note { font-style: normal; }
+.cert-view-link { text-decoration: none; }
+.cert-view-link .link-icon { font-size: 12px; }
+.cert-view-link:hover .link-icon { transform: translate(1px, -1px); }
+.cert-format {
+    padding: 0 5px;
+    border-radius: 4px;
+    border: 1px solid currentColor;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    opacity: 0.75;
+}
+[data-theme="dark"] .link-pill:hover {
+    border-color: var(--color-accent);
+    background: rgba(30, 41, 59, 1);
+    box-shadow: 0 10px 26px rgba(34, 211, 238, 0.14);
+}
+
+/* ── Project detail dialog: links from the project record ──────── */
+.project-modal-body .pd-links {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-border);
+}
+.project-modal-body .pd-link-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+}
+.pd-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-border);
+    background: var(--color-card);
+    color: var(--color-primary);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color var(--transition-fast), background var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+.pd-link:hover {
+    border-color: var(--color-secondary-end);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.12);
+}
+.pd-link:active { transform: translateY(0); box-shadow: none; }
+.pd-link:focus-visible { outline: 2px solid var(--color-accent-text); outline-offset: 2px; }
+.pd-link--primary {
+    background: linear-gradient(120deg, var(--color-secondary-start), var(--color-secondary-end));
+    border-color: transparent;
+    color: #fff;
+}
+.pd-link--primary:hover { border-color: transparent; filter: brightness(1.06); }
+.pd-link-icon { transition: transform var(--transition-fast); }
+.pd-link:hover .pd-link-icon { transform: translate(1px, -1px); }
+.project-modal-body .pd-related-title {
+    margin: 12px 0 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+}
+.project-modal-body ul.pd-related {
+    list-style: none;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.pd-related .pd-link { font-weight: 500; min-height: 30px; padding: 4px 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-highlight-stat,
+    .pd-link,
+    .nav-cta-btn span { transition: none; }
+    .hero-highlight-stat:has(.clickable-stat:hover),
+    .pd-link:hover { transform: none; }
+}

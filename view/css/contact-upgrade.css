@@ -582,3 +582,30 @@
     gap: 8px;
   }
 }
+
+/* ── Academic profiles (rendered from portfolioData.contact.profiles) ── */
+.social-orcid {
+  background: #ffffff;
+  color: #A6CE39; /* official iD green; the white tile matches ORCID's own mark */
+  border-color: rgba(166, 206, 57, 0.55);
+}
+.social-orcid svg { width: 22px; height: 22px; }
+.social-orcid:hover { border-color: #A6CE39; box-shadow: 0 8px 24px rgba(166, 206, 57, 0.35); }
+.social-researchgate {
+  background: #00CCBB;
+  color: #ffffff;
+}
+.social-researchgate:hover { background: #00B3A4; box-shadow: 0 8px 24px rgba(0, 204, 187, 0.4); }
+/* footer rows carry a text label: dark ink on ORCID green for contrast (≈9:1) */
+.footer-social-btn.social-orcid {
+  background: #A6CE39;
+  color: #13200A;
+  border-color: transparent;
+}
+.footer-social-btn.social-orcid:hover { background: #B5DA4E; color: #0B1405; }
+.footer-social-btn.social-orcid svg { width: 16px; height: 16px; }
+.footer-social-btn.social-researchgate:hover { color: #00CCBB; }
+.social-icon-btn:active { transform: translateY(-1px); box-shadow: none; }
+@media (max-width: 520px) {
+  .social-icon-btn { width: 44px; height: 44px; }
+}
