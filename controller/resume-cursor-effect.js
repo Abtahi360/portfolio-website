@@ -6,21 +6,7 @@
     particleSize: { min: 2, max: 6 },
     lifeSpan: 900,
     trailLength: 0.25,
-    blendMode: "lighter",
-    // Light theme: a tapered "ink comet" trail + click ripple, drawn with normal
-    // blending. The dark-theme particles use additive blending ("lighter" +
-    // CSS screen), which turns white on a light page and disappears.
-    light: {
-      headColor: "#1E40AF",   // deep blue at the cursor
-      tailColor: "#7C3AED",   // violet at the end of the tail
-      rippleColor: "#2563EB",
-      trailLife: 420,         // ms a trail point stays visible
-      maxWidth: 6,            // px at the head
-      minWidth: 0.8,          // px at the tail
-      maxPoints: 40,
-      rippleLife: 650,        // ms
-      rippleRadius: 26        // px
-    }
+    blendMode: "lighter"
   };
 
   const userConfig = window.CURSOR_EFFECT_CONFIG || {};
@@ -30,144 +16,8 @@
     particleSize: {
       ...defaultConfig.particleSize,
       ...(userConfig.particleSize || {})
-    },
-    light: {
-      ...defaultConfig.light,
-      ...(userConfig.light || {})
     }
   };
-
-  // ---- Light-theme state ----
-  let trailPoints = [];   // { x, y, t }
-  let ripples = [];       // { x, y, t }
-
-  function isLightTheme() {
-    return document.documentElement.getAttribute("data-theme") !== "dark";
-  }
-
-  function hexToRgb(hex) {
-    const h = hex.replace("#", "");
-    const n = parseInt(h.length === 3 ? h.replace(/./g, "$&$&") : h, 16);
-    return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
-  }
-
-  function mixRgb(a, b, k) {
-    return (
-      "rgb(" +
-      Math.round(a.r + (b.r - a.r) * k) + "," +
-      Math.round(a.g + (b.g - a.g) * k) + "," +
-      Math.round(a.b + (b.b - a.b) * k) + ")"
-    );
-  }
-
-  const lightHead = hexToRgb(config.light.headColor);
-  const lightTail = hexToRgb(config.light.tailColor);
-
-  function addTrailPoint(x, y) {
-    const last = trailPoints[trailPoints.length - 1];
-    if (last && Math.abs(last.x - x) < 1 && Math.abs(last.y - y) < 1) return;
-    trailPoints.push({ x, y, t: performance.now() });
-    if (trailPoints.length > config.light.maxPoints) trailPoints.shift();
-  }
-
-  function drawLight(now) {
-    const L = config.light;
-    ctx.globalCompositeOperation = "source-over";
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-
-    // drop expired points
-    while (trailPoints.length && now - trailPoints[0].t > L.trailLife) {
-      trailPoints.shift();
-    }
-
-    // Tapered trail drawn as ONE filled ribbon (no overlapping strokes, so no
-    // darker beads at the joints): thin violet tail -> rounded blue head.
-    const n = trailPoints.length;
-    if (n > 1) {
-      const left = [];
-      const right = [];
-      let headHalf = 0;
-      let headAngle = 0;
-      for (let i = 0; i < n; i++) {
-        const p = trailPoints[i];
-        const a = trailPoints[Math.max(i - 1, 0)];
-        const b = trailPoints[Math.min(i + 1, n - 1)];
-        let dx = b.x - a.x;
-        let dy = b.y - a.y;
-        const len = Math.hypot(dx, dy) || 1;
-        dx /= len; dy /= len;
-        const age = Math.min((now - p.t) / L.trailLife, 1);   // 0 new .. 1 old
-        const pos = i / (n - 1);                               // 0 tail .. 1 head
-        const k = pos * (1 - age);
-        const half = (L.minWidth + (L.maxWidth - L.minWidth) * k) / 2;
-        const nx = -dy * half;
-        const ny = dx * half;
-        left.push(p.x + nx, p.y + ny);
-        right.push(p.x - nx, p.y - ny);
-        if (i === n - 1) { headHalf = half; headAngle = Math.atan2(dx, -dy); }
-      }
-      const tail = trailPoints[0];
-      const head = trailPoints[n - 1];
-      const headFade = 1 - Math.min((now - head.t) / L.trailLife, 1);
-      if (headFade > 0.01) {
-        ctx.beginPath();
-        ctx.moveTo(left[0], left[1]);
-        for (let i = 2; i < left.length; i += 2) ctx.lineTo(left[i], left[i + 1]);
-        // rounded nib at the head
-        ctx.arc(head.x, head.y, headHalf, headAngle, headAngle + Math.PI, true);
-        for (let i = right.length - 2; i >= 0; i -= 2) ctx.lineTo(right[i], right[i + 1]);
-        ctx.closePath();
-        const chord = Math.hypot(head.x - tail.x, head.y - tail.y);
-        const headA = 0.95 * headFade;
-        if (chord > 2) {
-          const g = ctx.createLinearGradient(tail.x, tail.y, head.x, head.y);
-          g.addColorStop(0, "rgba(" + lightTail.r + "," + lightTail.g + "," + lightTail.b + ",0)");
-          g.addColorStop(0.45, "rgba(" + lightTail.r + "," + lightTail.g + "," + lightTail.b + "," + (headA * 0.7).toFixed(3) + ")");
-          g.addColorStop(1, "rgba(" + lightHead.r + "," + lightHead.g + "," + lightHead.b + "," + headA.toFixed(3) + ")");
-          ctx.fillStyle = g;
-        } else {
-          ctx.fillStyle = mixRgb(lightTail, lightHead, 1);
-          ctx.globalAlpha = headA;
-        }
-        ctx.fill();
-        ctx.globalAlpha = 1;
-      }
-    }
-
-    // click ripples: a crisp ring plus a softer echo ring
-    ripples = ripples.filter((r) => now - r.t < L.rippleLife);
-    for (let i = 0; i < ripples.length; i++) {
-      const r = ripples[i];
-      const prog = (now - r.t) / L.rippleLife;           // 0..1
-      const ease = 1 - Math.pow(1 - prog, 3);            // easeOutCubic
-      ctx.strokeStyle = L.rippleColor;
-      ctx.globalAlpha = 0.75 * (1 - prog);
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(r.x, r.y, 4 + L.rippleRadius * ease, 0, Math.PI * 2);
-      ctx.stroke();
-      if (prog > 0.12) {
-        const p2 = (prog - 0.12) / 0.88;
-        const e2 = 1 - Math.pow(1 - p2, 3);
-        ctx.globalAlpha = 0.4 * (1 - p2);
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.arc(r.x, r.y, 4 + L.rippleRadius * 1.5 * e2, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-    }
-    ctx.globalAlpha = 1;
-  }
-
-  function resetEffectState() {
-    trailPoints = [];
-    ripples = [];
-    for (let i = 0; i < particles.length; i++) {
-      if (particles[i]) particles[i].active = false;
-    }
-    lastPointer = null;
-  }
 
   let canvas;
   let ctx;
@@ -313,10 +163,6 @@
     if (!isMouse) return;
     const x = event.clientX;
     const y = event.clientY;
-    if (isLightTheme()) {
-      addTrailPoint(x, y);
-      return;
-    }
     if (!lastPointer) {
       lastPointer = { x, y };
     }
@@ -336,11 +182,6 @@
     if (reducedMotion || !running) return;
     const x = event.clientX;
     const y = event.clientY;
-    if (isLightTheme()) {
-      if (event.pointerType && event.pointerType !== "mouse") return;
-      ripples.push({ x, y, t: performance.now() });
-      return;
-    }
     if (config.effectType === "ripple") {
       spawnRipple(x, y);
     } else {
@@ -357,10 +198,6 @@
     lastFrameTime = timestamp;
     const dt = delta;
     ctx.clearRect(0, 0, width, height);
-    if (isLightTheme()) {
-      drawLight(performance.now());
-      return;
-    }
     ctx.globalCompositeOperation = config.blendMode || "lighter";
     for (let i = 0; i < particlePoolSize; i++) {
       const p = particles[i];
@@ -440,13 +277,6 @@
     window.addEventListener("mousemove", handlePointerMove, { passive: true });
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
     window.addEventListener("pointerdown", handlePointerDown, { passive: true });
-    // switch effect cleanly when the theme toggle flips data-theme
-    if (window.MutationObserver) {
-      new MutationObserver(resetEffectState).observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ["data-theme"]
-      });
-    }
     enableEffect();
   }
 
