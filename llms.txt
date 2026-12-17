@@ -1,0 +1,16 @@
+# Abtahi Islam
+
+> Official portfolio of Abtahi Islam: Computer Science student at American International University-Bangladesh (AIUB), Research Assistant at IdeaXLab, software developer (Spring Boot) and machine learning researcher based in Dhaka, Bangladesh.
+
+## Main page
+- [Abtahi Islam - Portfolio](https://abtahiislam.netlify.app/): projects, research publications, experience, education, skills, certificates and contact.
+
+## Research publications
+- Federated Learning for Cancer Diagnosis in Low-Resource Settings: Evidence, Barriers and Clinical Translation. Informatics (MDPI), 2026. https://doi.org/10.3390/informatics13120204
+- The Ethics of AI Technology in Academic Work: Assessing the Line Between Assistance and Plagiarism. IJECE 16(2), 2026. https://doi.org/10.11591/ijece.v16i2.pp924-944
+- Artificial Intelligence in Textile Waste Management: Exploring Predictive Modelling, Recycling Innovations, and Sustainable Solutions. 3rd International Conference on Textile Science and Engineering (BUTEX).
+
+## Profiles
+- GitHub: https://github.com/Abtahi360
+- LinkedIn: https://www.linkedin.com/in/abtahi-islam/
+- ORCID: https://orcid.org/0009-0000-0788-9090
