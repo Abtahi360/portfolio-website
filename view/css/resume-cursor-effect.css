@@ -19,13 +19,6 @@
   opacity: var(--cursor-effect-opacity);
 }
 
-/* Light theme: the ink trail is drawn with normal blending. "screen" would
-   lighten it into the white page and hide it. */
-:root:not([data-theme="dark"]) .cursor-effect-canvas {
-  mix-blend-mode: normal;
-  opacity: 1;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .cursor-effect-canvas {
     opacity: 0;
