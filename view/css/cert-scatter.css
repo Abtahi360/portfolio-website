@@ -1,0 +1,356 @@
+/* ── Achievements: "deck → scatter" certificate wall ──────────────
+   Pairs with controller/cert-scatter.js. The grid is plain CSS grid;
+   the deck is drawn with inline transforms and the flight with the
+   Web Animations API. Desktop: 4 × 4 with the archive hub in the
+   second row; tablets: hub banner on top + 3 or 2 columns; phones: 1.
+   Loads after design.css (overrides its marquee / grid-mode rules).
+   ──────────────────────────────────────────────────────────── */
+
+:root {
+  --cs-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --cs-glow: rgba(34, 211, 238, 0.55);
+  --cs-hub-bg:
+    radial-gradient(120% 90% at 50% 0%, rgba(34, 211, 238, 0.13), transparent 62%),
+    linear-gradient(160deg, #FFFFFF, #EEF4FA);
+  --cs-hub-border: rgba(14, 116, 144, 0.35);
+  --cs-chip-bg: #F1F5F9;
+}
+
+[data-theme="dark"] {
+  --cs-glow: rgba(34, 211, 238, 0.5);
+  --cs-hub-bg:
+    radial-gradient(120% 90% at 50% 0%, rgba(34, 211, 238, 0.16), transparent 62%),
+    linear-gradient(160deg, #1B2740, #111A2C);
+  --cs-hub-border: rgba(34, 211, 238, 0.38);
+  --cs-chip-bg: #233148;
+}
+
+/* ── Container + backdrop word ──────────────────────────────── */
+.cert-container.scatter-mode {
+  overflow: visible;
+  padding: 8px 0 4px;
+  isolation: isolate;
+}
+
+.cs-word {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.cs-word-text {
+  display: block;
+  font-size: clamp(52px, 10.5vw, 150px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--xps-word-stroke, rgba(15, 23, 42, 0.11));
+  background: linear-gradient(180deg, var(--xps-word-fill, rgba(14, 116, 144, 0.07)), transparent 80%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  transition: letter-spacing 1.2s var(--cs-ease), opacity 0.8s ease;
+}
+
+.cert-container.cs-is-deck .cs-word-text {
+  letter-spacing: 0.01em;
+}
+
+.cert-container.cs-is-dealt .cs-word-text {
+  letter-spacing: 0.08em;
+}
+
+/* ── Grid ───────────────────────────────────────────────────── */
+.cert-container.scatter-mode .cert-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  width: 100%;
+  animation: none;
+}
+
+.cert-container.scatter-mode .cert-card {
+  width: auto;
+  transform-origin: 50% 50%;
+  transition:
+    transform 0.45s var(--cs-ease),
+    box-shadow 0.35s ease,
+    border-color 0.3s ease;
+}
+
+/* Deck: the stack reads as physical cards. */
+.cert-container.cs-is-deck .cert-card {
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 14px 30px -12px rgba(15, 23, 42, 0.28);
+  transition: none;
+}
+
+[data-theme="dark"] .cert-container.cs-is-deck .cert-card {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 30px -12px rgba(0, 0, 0, 0.7);
+}
+
+/* Hover: lift + light tilt (cert-scatter.js feeds --cs-rx / --cs-ry). */
+@media (hover: hover) {
+  .cert-container.scatter-mode:not(.cs-is-deck) .cert-card:hover {
+    transform: perspective(900px) rotateX(var(--cs-rx, 0deg)) rotateY(var(--cs-ry, 0deg)) translateY(-6px);
+    border-color: color-mix(in srgb, var(--color-accent) 55%, var(--color-border));
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--color-accent) 25%, transparent),
+      0 26px 50px -22px rgba(15, 23, 42, 0.35),
+      0 16px 40px -20px var(--cs-glow);
+  }
+  [data-theme="dark"] .cert-container.scatter-mode:not(.cs-is-deck) .cert-card:hover {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--color-accent) 35%, transparent),
+      0 26px 50px -22px rgba(0, 0, 0, 0.75),
+      0 16px 40px -18px var(--cs-glow);
+  }
+}
+
+/* Landing flash. */
+.cert-container.scatter-mode .cert-card.cs-landed {
+  animation: cs-land 0.9s ease-out;
+}
+
+@keyframes cs-land {
+  from {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 1px var(--cs-glow), 0 0 36px -6px var(--cs-glow);
+  }
+}
+
+/* ── Hub: the archive tile ──────────────────────────────────── */
+.cs-hub {
+  position: relative;
+  z-index: 1;
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 190px;
+  padding: 16px 16px 18px;
+  border-radius: 18px;
+  border: 1px dashed var(--cs-hub-border);
+  background: var(--cs-hub-bg);
+  overflow: hidden;
+}
+
+.cs-hub-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--color-accent-text);
+}
+
+.cs-hub-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+}
+
+.cs-hub-tag::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.18);
+  animation: cs-blink 2.4s ease-in-out infinite;
+}
+
+@keyframes cs-blink {
+  50% { opacity: 0.35; }
+}
+
+.cs-hub-span {
+  color: var(--color-muted);
+  letter-spacing: 0.08em;
+}
+
+.cs-hub-count {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.cs-hub-num {
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(135deg, var(--color-accent), var(--color-secondary-end));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.cs-hub-label {
+  padding-bottom: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-primary);
+}
+
+.cs-hub-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cs-hub-stats li {
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--cs-chip-bg);
+  color: var(--color-muted);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.cs-hub-stats strong {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.cs-replay {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color var(--transition-fast), border-color var(--transition-fast), opacity var(--transition-fast);
+}
+
+.cs-replay:hover:not(:disabled) {
+  color: var(--color-accent-text);
+  border-color: color-mix(in srgb, var(--color-accent) 60%, var(--color-border));
+}
+
+.cs-replay:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.cs-replay:focus-visible {
+  outline: 2px solid var(--color-accent-text);
+  outline-offset: 2px;
+}
+
+.cs-replay[hidden] {
+  display: none;
+}
+
+.cs-hub-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
+  background-size: 50% 100%;
+  background-repeat: no-repeat;
+  animation: cs-scan 3.2s ease-in-out infinite;
+  opacity: 0.75;
+}
+
+@keyframes cs-scan {
+  0% { background-position: -60% 0; }
+  100% { background-position: 160% 0; }
+}
+
+/* ── Responsive ─────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .cert-container.scatter-mode .cert-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .cs-hub {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    min-height: 0;
+    gap: 12px 20px;
+  }
+  .cs-hub-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .cs-hub-count {
+    margin-top: 0;
+  }
+  .cs-replay {
+    align-self: center;
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 768px) {
+  .cert-container.scatter-mode .cert-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  /* Odd count: the last certificate takes the whole row. */
+  .cert-container.scatter-mode .cert-grid > .cert-card:last-child:nth-child(even) {
+    grid-column: 1 / -1;
+  }
+  .cs-hub-num {
+    font-size: 46px;
+  }
+}
+
+@media (max-width: 480px) {
+  .cert-container.scatter-mode .cert-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cs-replay {
+    margin-left: 0;
+  }
+}
+
+/* ── Reduced motion ─────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .cert-container.scatter-mode .cert-card,
+  .cs-word-text {
+    transition: none;
+  }
+  .cert-container.scatter-mode .cert-card.cs-landed,
+  .cs-hub-tag::before,
+  .cs-hub-bar {
+    animation: none;
+  }
+  .cert-container.scatter-mode:not(.cs-is-deck) .cert-card:hover {
+    transform: none;
+  }
+}

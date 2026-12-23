@@ -88,6 +88,9 @@
        .is-pdemo-* states win ties with the card styles. -->
   <link rel="stylesheet" href="view/css/other-projects.css?v=20261130">
   <link rel="stylesheet" href="view/css/project-discovery.css">
+  <!-- 3D showcase + certificate wall: after the card / demo styles they override. -->
+  <link rel="stylesheet" href="view/css/project-showcase.css?v=20261223">
+  <link rel="stylesheet" href="view/css/cert-scatter.css?v=20261223">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -428,20 +431,10 @@
               Recognitions that represent my growth, technical expertise, and passion for continuous improvement.
             </div>
           </div>
-          <div class="cert-container marquee-mode" id="cert-container">
+          <!-- Deck → scatter wall (controller/cert-scatter.js) -->
+          <div class="cert-container scatter-mode" id="cert-container">
             <div class="cert-grid" id="cert-grid">
             </div>
-          </div>
-          <div class="cert-view-more-container">
-            <button class="cert-view-more-btn" id="cert-view-more-btn" aria-label="Toggle certificate view mode">
-              <span class="view-more-text">View all certificates</span>
-              <span class="view-more-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M7 13l5 5 5-5M7 6l5 5 5-5" />
-                </svg>
-              </span>
-            </button>
           </div>
         </div>
       </section>
@@ -760,16 +753,18 @@
   <script src="model/real-world-projects.js?v=20261130"></script>
   <script src="controller/real-world-projects.js"></script>
   <script src="controller/main.js?v=20261130"></script>
-  <script src="controller/project-filter.js?v=20261130"></script>
+  <script src="controller/project-filter.js?v=20261223"></script>
   <script src="controller/card-tilt.js?v=20261130"></script>
+  <script src="controller/project-showcase.js?v=20261223"></script>
+  <script src="controller/cert-scatter.js?v=20261223"></script>
   <script src="controller/research.js?v=20261130"></script>
-  <script src="controller/project-discovery-demo.js"></script>
+  <script src="controller/project-discovery-demo.js?v=20261223"></script>
   <script src="controller/education.js"></script>
   <script src="controller/experience.js"></script>
   <script src="controller/gallery.js"></script>
   <script src="controller/resume-cursor-effect.js?v=20261217-2"></script>
   <script src="controller/scroll-to-top.js"></script>
-  <script src="controller/motion.js?v=20261130"></script>
+  <script src="controller/motion.js?v=20261223"></script>
 
   <button id="scroll-to-top" class="scroll-to-top" aria-label="Scroll to top">
     <svg class="scroll-to-top-icon" viewBox="0 0 24 24">

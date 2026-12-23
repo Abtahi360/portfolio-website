@@ -114,6 +114,14 @@
   }
 
   function pickCard() {
+    /* In the 3D showcase (controller/project-showcase.js) the demo uses
+       the card that faces the visitor. */
+    var sc = window.ProjectShowcase;
+    var m = modal();
+    if (sc && typeof sc.isOn === "function" && sc.isOn() && m) {
+      var front = sc.activeCard();
+      if (front && m.has(front.getAttribute("data-project-key"))) return front;
+    }
     return eligibleCards()[0] || null;
   }
 
