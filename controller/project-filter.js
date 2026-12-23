@@ -86,11 +86,22 @@
     });
     grid.setAttribute("data-filter", id);
     status.textContent = id === "all" ? "" : "Showing " + shown + " of " + projects.length + " projects";
+    /* controller/project-showcase.js follows the filter (backdrop word, dots). */
+    if (typeof CustomEvent === "function") {
+      document.dispatchEvent(new CustomEvent("projectfilter:change", { detail: { filter: id, shown: shown } }));
+    }
   }
 
   function select(id) {
     if (id === current) return;
     current = id;
+
+    /* 3D showcase view: the cards fold into the centre, swap, fan out. */
+    var showcase = window.ProjectShowcase;
+    if (showcase && typeof showcase.isOn === "function" && showcase.isOn()) {
+      showcase.swap(function () { apply(id); }, id);
+      return;
+    }
 
     var animate = typeof document.startViewTransition === "function" && !(reduceMotion && reduceMotion.matches);
     if (!animate) {
