@@ -118,6 +118,12 @@
     return FINE_POINTER && typeof el.matches === "function" && el.matches(PROJECT_SEL);
   }
 
+  /* The 3D showcase (controller/project-showcase.js) runs its own
+     fan-out entrance; inline reveal styles would fight it. */
+  function ownedByShowcase(el) {
+    return !!(el.closest && el.closest("#projects-grid.is-showcase"));
+  }
+
   /* Section-header child selectors (ordered reveal) */
   var HDR_SELS = [".section-kicker", ".section-title", ".section-subtitle"];
 
@@ -133,6 +139,7 @@
 
     /* Grid / list cards */
     si.querySelectorAll(CARD_SEL).forEach(function (card) {
+      if (ownedByShowcase(card)) return;
       if (isProjectCard(card)) hide(card, RISE_MS, 28, RISE_FROM);
       else hide(card, 600, 14);
     });
@@ -150,6 +157,7 @@
 
     /* Grid cards: stagger from CARD_WAIT offset, capped at MAX_STAG */
     si.querySelectorAll(CARD_SEL).forEach(function (card, i) {
+      if (ownedByShowcase(card)) return;
       var delay = CARD_WAIT + Math.min(i * STAGGER, MAX_STAG);
       if (isProjectCard(card)) show(card, delay, RISE_MS, RISE_TO);
       else show(card, delay, 600);
