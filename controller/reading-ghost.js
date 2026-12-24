@@ -878,6 +878,7 @@
   /* nothing on screen: no frames run, one timer waits for the page to be still */
   function park(ms) { clearTimeout(wake); wake = setTimeout(ready, ms); }
   function ready() {
+    if (document.documentElement.hasAttribute("data-intro")) { park(400); return; }   /* the opening intro is on */
     if (off || document.hidden || mode !== "away" || flight || drag) { if (mode === "away" && !off && !document.hidden) park(300); return; }
     if (performance.now() - quietAt < 650) { park(650); return; }
     settle();
@@ -961,6 +962,15 @@
     states: Object.keys(ACT),
     get state() { return mode === "sit" ? state : mode === "rise" && flight && flight.kind || mode; },
     play(name, o) { if (still || off || mode !== "sit" || !ACT[name]) return false; if (g.sheet) g.commitSheet(); brain.mark(name, clock); enter(name, o); return true; }
+  };
+  /* For the opening intro (controller/site-intro.js), whose ghost lands where this one will read. */
+  window.ReadingGhost.seatNear = (p) => (off || still || mode !== "away" ? null : findSeat(p));
+  window.ReadingGhost.takeSeat = (s) => {
+    if (off || still || mode !== "away" || flight || document.hidden) return false;
+    clearTimeout(wake); seat = s; if (s.el) recent = [s.el];
+    resize(s.size); [g.x, g.y] = seatPoint(s); el.hidden = false;
+    sit(); live(0); place(); run();
+    return true;
   };
   window.ReadingGhost.debug = { g, get seat() { return seat; }, get clock() { return clock; }, brain: () => brain, get running() { return !!raf; }, obstacles, free, findSeat };
 
