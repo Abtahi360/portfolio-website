@@ -12,13 +12,7 @@
         onerror="this.onerror=null;this.href='/view/css/design.css'">
   <link rel="stylesheet" href="../css/project-detail.css"
         onerror="this.onerror=null;this.href='/view/css/project-detail.css'">
-  <script>
-    (function () {
-      var stored = localStorage.getItem("portfolio-theme");
-      var theme = stored === "dark" ? "dark" : "light";
-      document.documentElement.setAttribute("data-theme", theme);
-    })();
-  </script>
+  <script src="../../controller/theme.js?v=20261224"></script>
 </head>
 <body>
 <div class="detail-page">
@@ -80,7 +74,7 @@
 @keyframes spin { to { transform: rotate(360deg); } }
 </style>
 
-<script src="../../model/real-world-projects.js?v=20261224"></script>
+<script src="../../model/real-world-projects.js?v=20261224b"></script>
 <script src="../../model/drive-assets.js?v=20261224"></script>
 <script>
 
@@ -94,7 +88,7 @@
 
   function applyTheme(t) {
     html.setAttribute("data-theme", t);
-    localStorage.setItem("portfolio-theme", t);
+    if (window.SiteTheme) window.SiteTheme.save(t);
     themeIcon.textContent = t === "dark" ? "☀️" : "🌙";
   }
 
@@ -194,7 +188,7 @@
   }
 
   document.getElementById("detail-hero").innerHTML =
-    '<div class="detail-hero-kicker">Real-World Solutions</div>' +
+    '<div class="detail-hero-kicker">Featured Projects</div>' +
     '<h1 class="detail-hero-title">' + esc(project.title) + "</h1>" +
     (project.subtitle ? '<p class="detail-hero-subtitle">' + esc(project.subtitle) + "</p>" : "") +
     statsHtml +

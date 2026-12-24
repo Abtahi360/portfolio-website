@@ -464,7 +464,7 @@
      <a data-stat="projects|research|certificates"> is filled from the
      data on every load; index.html carries no number of its own.
      Counts are of unique records, never of rendered DOM nodes:
-       projects      Real-World Solutions + Other Projects, de-duplicated
+       projects      Featured Projects + Other Projects, de-duplicated
                      by id/key and by normalised repository URL
        research      published outputs only (type listed in
                      researchCategories, not status "ongoing"),
@@ -842,7 +842,7 @@
       var isDark = document.documentElement.getAttribute("data-theme") === "dark";
       var next = isDark ? "light" : "dark";
       document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem("portfolio-theme", next);
+      if (window.SiteTheme) window.SiteTheme.save(next);   /* for this visit only: controller/theme.js */
     });
   }
 

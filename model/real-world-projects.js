@@ -322,7 +322,7 @@ var realWorldProjects = [
     ],
 
     /* ── YouTube video ID ─────────────────────────────────── */
-    youtubeVideoId: "szOhnVN-PCs",
+    youtubeVideoId: "8V87cg1bOrc",
 
     /* ── Gallery screenshots ──────────────────────────────── */
     gallery: [
