@@ -1,0 +1,68 @@
+/* ── Opening intro ────────────────────────────────────────────
+   html[data-intro]     an intro is due (set in <head> by intro-schedule.js)
+   html[data-intro-on]  it is running (set by site-intro.js)
+   Both are gone once the intro ends, and nothing here applies any more.
+   ──────────────────────────────────────────────────────────── */
+html[data-intro]:not([data-intro-on]) .page { visibility: hidden; }
+html[data-intro="ghost"]:not([data-intro-on]) { background: #030714; }
+html[data-intro="ghost"]:not([data-intro-on]) body { background: transparent; }
+
+/* The intro writes transforms every frame, so nothing may ease them as well. */
+html[data-intro] .nav-shell,
+html[data-intro] .hero,
+html[data-intro] .hero * { transition: none !important; }
+html[data-intro] .hero-inner.fade-in { opacity: 1; transform: none; }
+html[data-intro] .scroll-to-top { visibility: hidden; }
+
+/* While the card's contents fly in one by one, a copy stands in for its surface. */
+.si-bare { background: none !important; border-color: transparent !important; box-shadow: none !important; }
+.si-plate { position: absolute; z-index: -1; pointer-events: none; }
+
+.si {
+  --si-ink: #0f172a; --si-code: #334155; --si-tag: #2563eb; --si-attr: #7c4df5; --si-str: #0891b2; --si-caret: #c91ff0; --si-mute: #64748b;
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  overflow: hidden;
+  cursor: pointer;
+  contain: layout style;
+  user-select: none;
+  -webkit-user-select: none;
+}
+[data-theme="dark"] .si { --si-ink: #f8fafc; --si-code: #cbd5e1; --si-tag: #60a5fa; --si-attr: #a78bfa; --si-str: #22d3ee; --si-caret: #e879f9; --si-mute: #94a3b8; }
+.si.is-out { opacity: 0; transition: opacity 0.18s; pointer-events: none; }
+.si > * { position: absolute; }
+.si canvas { left: 0; top: 0; width: 100%; height: 100%; }
+.si-logo { transform-origin: 0 0; max-width: none; object-fit: contain; }
+
+.si-skip {
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 5;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid rgba(148, 163, 184, 0.7);
+  border-radius: 999px;
+  background: rgba(248, 250, 252, 0.9);
+  color: #0f172a;
+  font: 500 14px/1 Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+[data-theme="dark"] .si-skip, .si--ghost .si-skip { background: rgba(30, 41, 59, 0.9); color: #f8fafc; }
+
+/* code */
+.si-ln, .si-no, .si-tab { font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace; white-space: pre; }
+.si-ln { width: max-content; color: var(--si-code); }
+.si-ln .t { color: var(--si-tag); }
+.si-ln .a { color: var(--si-attr); }
+.si-ln .q { color: var(--si-str); }
+.si-ln .x { display: inline-block; color: var(--si-ink); font-weight: 600; transform-origin: 0 0; }
+.si-no, .si-tab { color: var(--si-mute); }
+.si-tab b { display: inline-block; width: 0.6em; height: 0.6em; margin-left: 0.6em; border-radius: 50%; background: var(--si-caret); }
+.si-caret { left: 0; top: 0; border-radius: 2px; background: var(--si-caret); }
+
+/* ghost */
+.si-room { inset: 0; }
+.si-art { left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+.si-ghost { left: 0; top: 0; transform-origin: 0 0; }
+.si-ghost svg { display: block; width: 100%; overflow: visible; }
