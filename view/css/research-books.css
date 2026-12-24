@@ -1,0 +1,102 @@
+/* ── Research volumes (controller/research-books.js) ────────────── */
+#research.is-books .pub-list { display: none; }
+.rb[hidden], .rb [hidden] { display: none !important; }
+
+.rb { --bw: 350px; --bh: 482px; --d: 28px; --rb-ease: cubic-bezier(0.22, 0.8, 0.24, 1); --rb-shadow: rgba(15, 23, 42, 0.22); }
+[data-theme="dark"] .rb { --rb-shadow: rgba(0, 0, 0, 0.6); }
+
+.rb-desk { position: relative; height: calc(var(--bh) + 56px); margin: 0 -20px; perspective: 2200px; overflow-x: clip; }
+.rb-book { position: absolute; left: 50%; top: 50%; width: var(--bw); height: var(--bh); margin: calc(var(--bh) / -2) 0 0 calc(var(--bw) / -2); transform-style: preserve-3d; }
+.rb.is-live .rb-book { transition: transform 0.9s var(--rb-ease), opacity 0.6s, visibility 0.6s; }
+.rb-book > * { position: absolute; }
+
+.rb-floor { left: 4%; right: -5%; bottom: -24px; height: 40px; border-radius: 50%; background: var(--rb-shadow); filter: blur(18px); transform: translateZ(-14px); }
+.rb-back { inset: 0; border-radius: 2px 6px 6px 2px; background: var(--c); transform: translateZ(calc(var(--d) * -1)); }
+.rb-edge { top: 6px; bottom: 6px; right: 5px; width: var(--d); transform-origin: right; transform: rotateY(-90deg); background: repeating-linear-gradient(90deg, #fff 0 2px, #cfd6e1 2px 3px); }
+.rb-spine { top: 0; bottom: 0; left: 0; width: var(--d); transform-origin: left; transform: rotateY(90deg); background: var(--c); filter: brightness(0.86); }
+
+/* ── Cover ──────────────────────────────────────────────────── */
+.rb-cover { inset: 0; width: 100%; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; transform-origin: left; transform-style: preserve-3d; transform: translateZ(1px); }
+.rb.is-live .rb-cover { transition: transform 1.1s cubic-bezier(0.45, 0.05, 0.25, 1); }
+.rb-cover > span { position: absolute; inset: 0; border-radius: 2px 6px 6px 2px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--c); color: var(--t); }
+.rb-out { display: flex; flex-direction: column; padding: 24px 24px 22px 32px; box-shadow: inset 15px 0 0 -4px rgba(0, 0, 0, 0.08); }
+.rb-top { display: flex; justify-content: space-between; gap: 10px; font-size: 16px; font-weight: 600; }
+.rb-out svg { width: 100%; height: 232px; margin: 12px 0; overflow: visible; }
+.rb-name { margin-top: auto; font: 600 23px/1.22 "Source Serif 4", Georgia, serif; text-wrap: balance; }
+.rb-cap { margin-top: 8px; font-size: 15px; opacity: 0.88; }
+.rb-cover > .rb-in { transform: rotateY(180deg); border-radius: 6px 2px 2px 6px; display: grid; place-items: center; }
+.rb-in::before { content: ""; position: absolute; inset: 0; background: linear-gradient(270deg, rgba(0, 0, 0, 0.2), transparent 22%); }
+.rb-in svg { width: 62%; opacity: 0.32; }
+.rb-book.is-open .rb-cover { transform: translateZ(1px) rotateY(-180deg); }
+.rb-book:not(.is-open):hover .rb-cover { transform: translateZ(1px) rotateY(-15deg); }
+.rb-cover:focus-visible { outline: none; }
+.rb-cover:focus-visible > span { box-shadow: inset 0 0 0 4px #22d3ee; }
+
+/* ── Pages ──────────────────────────────────────────────────── */
+.rb-page { position: absolute; top: 5px; left: 0; width: calc(var(--bw) - 5px); height: calc(var(--bh) - 10px); background: #fff linear-gradient(90deg, rgba(15, 23, 42, 0.16), rgba(15, 23, 42, 0.03) 5%, transparent 12%); color: #0f172a; font-size: 15px; line-height: 1.55; border-radius: 0 3px 3px 0; }
+.rb-left, .rb-face--back .rb-page { background: #fff linear-gradient(270deg, rgba(15, 23, 42, 0.16), rgba(15, 23, 42, 0.03) 5%, transparent 12%); border-radius: 3px 0 0 3px; }
+.rb-left { left: calc(var(--bw) * -1 + 5px); transform: translateZ(3px); }
+.rb-right.is-blank { background: linear-gradient(90deg, rgba(0, 0, 0, 0.2), transparent 22%), var(--c); }
+.rb-book:not(.is-open) .rb-page { box-shadow: none !important; }
+.rb-book:not(.is-open) .rb-right { transform: translateZ(-1px); }
+.rb-body { position: absolute; inset: 26px 26px 42px 32px; }
+.rb-left .rb-body, .rb-face--back .rb-body { inset: 26px 32px 42px 26px; }
+.rb-no { position: absolute; bottom: 14px; right: 26px; font-size: 13px; color: #64748b; font-variant-numeric: tabular-nums; }
+.rb-left .rb-no, .rb-face--back .rb-no { right: auto; left: 26px; }
+.rb-probe { visibility: hidden; pointer-events: none; }
+
+.rb-body > :first-child { margin-top: 0; }
+.rb-body p { margin: 0 0 10px; }
+.rb-body h4 { margin: 20px 0 10px; font: 600 19px/1.25 "Source Serif 4", Georgia, serif; }
+.rb-body ul { margin: 0; padding: 0; list-style: none; }
+.rb-body ul:not(.pub-facts) li { padding: 7px 0; border-top: 1px solid #e2e8f0; line-height: 1.4; }
+.rb-body .rb-type { font-size: 14px; font-weight: 600; color: #1d4ed8; }
+.rb-body .rb-title { margin: 0 0 12px; font: 600 22px/1.24 "Source Serif 4", Georgia, serif; }
+.rb-body .rb-finding { font: 400 20px/1.5 "Source Serif 4", Georgia, serif; }
+.rb-body .rb-apa { font-size: 13.5px; overflow-wrap: anywhere; }
+/* Paper is white in both themes, so the record's own pieces keep ink colours here. */
+.rb-body .pub-authors, .rb-body .pub-venue { font-size: 13.5px; line-height: 1.5; color: #475569; }
+.rb-body .pub-self, .rb-body .pub-venue cite { color: #0f172a; }
+.rb-body .pub-date { display: block; margin: 0; }
+.rb-body .pub-date::before { content: none; }
+.rb-body .pub-facts li { background: #eaf0fb; color: #1e3a8a; }
+.rb-links { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.rb-body .pub-btn { min-height: 40px; max-width: 100%; background: #fff; color: #0f172a; border-color: #cbd5e1; }
+.rb-body .pub-btn--primary { background: #0f172a; color: #fff; border-color: #0f172a; }
+.rb-copied { margin-left: 10px; font-size: 13px; color: #475569; }
+
+/* ── A leaf in motion ───────────────────────────────────────── */
+.rb-leaf { left: 0; top: 0; width: 0; height: 100%; transform-style: preserve-3d; pointer-events: none; }
+.rb-strip { position: absolute; left: 0; top: 0; height: 100%; transform-origin: left; transform-style: preserve-3d; will-change: transform; }
+/* paper behind the joints, so no light shows between strips */
+.rb-strip::before { content: ""; position: absolute; inset: 5px -1px; background: #dfe3ea; }
+.rb-strip:last-child::before { right: 1px; }
+.rb-face { position: absolute; inset: 5px 0; overflow: hidden; background: #fff; transform: translateZ(0.4px); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.rb-face--back { transform: rotateY(180deg) translateZ(0.4px); }
+.rb-face .rb-page { top: 0; width: var(--bw); border-radius: 0; }
+.rb-face i { position: absolute; inset: 0; }
+.rb-shade { top: 5px; bottom: 5px; width: calc(var(--bw) - 5px); opacity: 0; pointer-events: none; }
+.rb-shade--r { left: 0; transform-origin: left; background: linear-gradient(90deg, rgba(15, 23, 42, 0.32), rgba(15, 23, 42, 0.12) 60%, transparent); }
+.rb-shade--l { left: calc(var(--bw) * -1 + 5px); transform-origin: right; background: linear-gradient(270deg, rgba(15, 23, 42, 0.32), rgba(15, 23, 42, 0.12) 60%, transparent); }
+
+/* ── Controls ───────────────────────────────────────────────── */
+.rb-nav { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; min-height: 44px; margin-top: 10px; }
+.rb-count { min-width: 128px; text-align: center; font-size: 14px; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.rb-btn { min-height: 44px; padding: 0 18px; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-card); color: var(--color-primary); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.rb-btn:hover:not(:disabled) { border-color: var(--color-primary); }
+.rb-btn:disabled { opacity: 0.4; cursor: default; }
+.rb-btn:focus-visible { outline: 2px solid var(--color-accent-text); outline-offset: 2px; }
+
+@media (max-width: 739px) {
+  .rb-desk { touch-action: pan-y; }
+  .rb.is-live .rb-cover { transition: transform 1.1s cubic-bezier(0.45, 0.05, 0.25, 1), opacity 0.4s; }
+  .rb-book.is-open .rb-cover { opacity: 0; pointer-events: none; transition: transform 1.1s cubic-bezier(0.45, 0.05, 0.25, 1), opacity 0.4s 0.45s; }
+  .rb-book.is-open .rb-spine { visibility: hidden; }
+  .rb-page { font-size: 14.5px; }
+  .rb-body, .rb-face .rb-body { inset: 20px 20px 36px 26px; }
+  .rb-body .rb-title { font-size: 20px; }
+  .rb-count { min-width: 96px; }
+  .rb-btn { padding: 0 14px; }
+}
+@media (min-width: 740px) { .rb-page { touch-action: pan-y; } }
+@media (prefers-reduced-motion: reduce) { .rb .rb-book, .rb .rb-cover { transition: none; } }
