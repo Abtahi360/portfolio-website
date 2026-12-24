@@ -43,7 +43,7 @@ const portfolioData = {
         "Scientific Research"
       ],
       companyUrl: "https://smilecarebd.com/",
-      logo: "view/assets/Images/SmileCare_Logo.webp"
+      logo: "view/assets/Images/SmileCare_Logo-218.webp"
     },
     {
       id: "exp-01",
@@ -67,7 +67,7 @@ const portfolioData = {
         "Scientific Research"
       ],
       companyUrl: "https://ideaxlab.org/",
-      logo: "view/assets/Images/IdeaXLab_Logo.png"
+      logo: "view/assets/Images/IdeaXLab_Logo-160.webp"
     },
     // {
     //   id: "exp-01",

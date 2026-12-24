@@ -398,8 +398,8 @@
     var isBack = role === "back";
     return (
       '<figure class="xp-shot xp-shot--' + role + '"' + (isBack ? ' aria-hidden="true"' : "") + ">" +
-      '<img src="' + eduEsc(driveImage(item.src, 960)) + '"' +
-      (driveImage(item.src, 960) !== item.src ? ' data-local-src="' + eduEsc(item.src) + '" referrerpolicy="no-referrer"' : "") +
+      '<img src="' + eduEsc(driveImage(item.src, 720)) + '"' +
+      (driveImage(item.src, 720) !== item.src ? ' data-local-src="' + eduEsc(item.src) + '" referrerpolicy="no-referrer"' : "") +
       ' alt="' + (isBack ? "" : eduEsc(item.alt)) + '"' +
       ' width="' + PROJECT_IMG_W + '" height="' + PROJECT_IMG_H + '"' +
       ' loading="lazy" decoding="async">' +

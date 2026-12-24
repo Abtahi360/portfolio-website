@@ -174,6 +174,7 @@
     const distanceFactor = Math.min(distance / 12, 4);
     const intensity = baseIntensity + distanceFactor * config.trailLength * 6;
     spawnBurst(x, y, intensity);
+    wake();
     lastPointer.x = x;
     lastPointer.y = y;
   }
@@ -187,12 +188,20 @@
     } else {
       spawnBurst(x, y, 12);
     }
+    wake();
+  }
+
+  /* Frames run only while there are particles to draw. */
+  function wake() {
+    if (!running || reducedMotion || animationFrameId !== null) return;
+    lastFrameTime = 0;
+    animationFrameId = requestAnimationFrame(animate);
   }
 
   function animate(timestamp) {
-    if (!running || reducedMotion) return;
-    animationFrameId = requestAnimationFrame(animate);
-    if (!ctx) return;
+    animationFrameId = null;
+    if (!running || reducedMotion || !ctx) return;
+    let alive = false;
     if (!lastFrameTime) lastFrameTime = timestamp;
     const delta = timestamp - lastFrameTime;
     lastFrameTime = timestamp;
@@ -207,6 +216,7 @@
         p.active = false;
         continue;
       }
+      alive = true;
       const lifeRatio = p.life / p.maxLife;
       const ease = lifeRatio * lifeRatio;
       p.x += p.vx * (dt / 1000);
@@ -224,14 +234,14 @@
       ctx.fill();
     }
     ctx.globalAlpha = 1;
+    if (alive) animationFrameId = requestAnimationFrame(animate);
   }
 
   function enableEffect() {
     if (!canvas || reducedMotion) return;
     if (running) return;
     running = true;
-    lastFrameTime = 0;
-    animationFrameId = requestAnimationFrame(animate);
+    wake();
   }
 
   function disableEffect() {
