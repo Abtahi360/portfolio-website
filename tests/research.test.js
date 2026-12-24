@@ -430,11 +430,11 @@ describe("Hero snapshot counts", () => {
   const rw = () => new Function(rwSrc + "; return realWorldProjects;")();
   const val = (k) => Number(text(document.querySelector('[data-stat="' + k + '"]')));
 
-  test("current values: 22 projects, 3 research works, 15 certificates", () => {
+  test("current values: 23 projects, 3 research works, 15 certificates", () => {
     const data = freshData();
     loadHero(data, rw());
     expect(val("projects")).toBe(rw().length + data.projects.length);
-    expect(val("projects")).toBe(22);
+    expect(val("projects")).toBe(23);
     expect(val("research")).toBe(3);
     expect(val("certificates")).toBe(15);
   });
@@ -460,7 +460,7 @@ describe("Hero snapshot counts", () => {
     data.research.push(Object.assign({}, pub, { key: "dup", doi: "https://doi.org/" + pub.doi.toUpperCase() }));
     data.certificates.push(Object.assign({}, data.certificates[0]));
     loadHero(data, rw());
-    expect(val("projects")).toBe(22);
+    expect(val("projects")).toBe(23);
     expect(val("research")).toBe(3);
     expect(val("certificates")).toBe(15);
   });
