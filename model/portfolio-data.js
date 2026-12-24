@@ -21,6 +21,31 @@ const portfolioData = {
      ─────────────────────────────────────────────────────────────────────── */
   experience: [
     {
+      id: "exp-02",
+      role: "Research Associate",
+      company: "Smile Care Limited",
+      period: "2026 - Present",
+      location: "Dhaka, Bangladesh",
+      type: "Internship",
+      current: true,
+      summary: "Working as a Research Associate intern at Smile Care Limited since October 2026, contributing to journal-oriented research in applied machine learning and healthcare. Supporting research from literature review and data analysis to the preparation and submission of manuscripts.",
+      contributions: [
+        "Completed a review article on machine learning for electrical load forecasting; it has been submitted to a journal and is currently under peer review.",
+        "Planning and developing a journal article on medical waste, from study scoping and data analysis to manuscript drafting.",
+        "Carry out literature screening, evidence synthesis, and data analysis, and prepare manuscripts and supplementary material to journal standards."
+      ],
+      technologies: [
+        "Machine Learning",
+        "Load Forecasting",
+        "Systematic Review",
+        "Healthcare Waste",
+        "LaTeX",
+        "Scientific Research"
+      ],
+      companyUrl: "https://smilecarebd.com/",
+      logo: "view/assets/Images/SmileCare_Logo.webp"
+    },
+    {
       id: "exp-01",
       role: "Research Assistant",
       company: "IdeaXLab",
