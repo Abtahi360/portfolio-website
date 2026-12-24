@@ -51,6 +51,8 @@
       ]
     }
   ];
+  /* Also read by controller/skill-blocks.js. */
+  window.portfolioSkills = skillsData;
 
   /* ── DOM refs ────────────────────────────────────────────── */
   var navLinks = document.querySelectorAll(".nav-link");
