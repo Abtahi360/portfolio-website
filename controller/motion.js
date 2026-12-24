@@ -59,6 +59,9 @@
      Runs synchronously so children are hidden before the very
      first browser paint – no flash of visible content.       */
   (function initHero() {
+    /* The opening intro brings the hero in itself. */
+    if (document.documentElement.hasAttribute("data-intro")) return;
+
     var heroLeft  = document.querySelector(".hero-left");
     var heroRight = document.querySelector(".hero-right");
     if (!heroLeft || !heroRight) return;
