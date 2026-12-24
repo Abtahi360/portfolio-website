@@ -1,0 +1,183 @@
+/* ── Reading ghost ────────────────────────────────────────────
+   A small companion that reads a book on the edge of a card.
+   Poses, page turns and flight are computed in
+   controller/reading-ghost.js; CSS owns the small loops (blink,
+   breathing, landing squash) and the look of the short effects.
+   Sits under the nav (z 40) and every dialog (z 60+).
+   ──────────────────────────────────────────────────────────── */
+.rg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  overflow: clip;
+  pointer-events: none;
+  contain: layout style;
+
+  --rg-body: #eef2ff;
+  --rg-line: #6366f1;
+  --rg-cover: #1e293b;
+  --rg-tool: #1e293b;
+  --rg-ground: #1e1b4b;
+  --rg-code: #0e7490;
+  --rg-spark-a: #0891b2;
+  --rg-spark-b: #6366f1;
+  --rg-spark-c: #d97706;
+  --rg-stream: #6366f1;
+  --rg-stream-tip: #0891b2;
+  --rg-air: #64748b;
+  --rg-puff: #a5b4fc;
+  --rg-paper: #ffffff;
+  --rg-paper-line: #818cf8;
+  --rg-term: #0f172a;
+}
+
+/* On navy the body is a shade calmer, outlines are lighter, and the
+   effects glow instead of casting shade. */
+[data-theme="dark"] .rg-layer {
+  --rg-body: #dde4fb;
+  --rg-line: #818cf8;
+  --rg-cover: #93c5fd;
+  --rg-tool: #a5b4fc;
+  --rg-ground: #a5b4fc;
+  --rg-code: #67e8f9;
+  --rg-spark-a: #22d3ee;
+  --rg-spark-b: #a5b4fc;
+  --rg-spark-c: #fbbf24;
+  --rg-stream: #a5b4fc;
+  --rg-stream-tip: #22d3ee;
+  --rg-air: #a5b4fc;
+  --rg-puff: #c7d2fe;
+  --rg-paper: #e0e7ff;
+  --rg-paper-line: #6366f1;
+  --rg-term: #020617;
+}
+
+.rg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.rg[hidden] { display: none; }
+.rg svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+/* A steady grab area the size of the ghost: easy to catch while it breathes or lands. */
+.rg-hit { position: absolute; left: 14%; top: 11.7%; width: 72%; height: 66.7%; border-radius: 45% 45% 20% 20%; pointer-events: auto; cursor: grab; touch-action: none; }
+.rg.is-drag .rg-hit { cursor: grabbing; }
+
+.rg-blink { transform-box: fill-box; transform-origin: center; animation: rg-blink 4.6s infinite; }
+.rg-breathe, .rg-squash { transform-origin: 50px 93px; }
+.rg.is-sat .rg-breathe { animation: rg-breathe 2.6s ease-in-out infinite alternate; }
+.rg.is-landing .rg-squash { animation: rg-land 0.55s ease-out; }
+.rg-glint { opacity: 0; }
+.rg.is-glint .rg-glint { animation: rg-glint 0.7s ease-in-out; }
+
+@keyframes rg-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.08); } }
+@keyframes rg-breathe { to { transform: scale(1.015, 0.975); } }
+@keyframes rg-land { 0% { transform: scale(1.2, 0.72); } 45% { transform: scale(0.93, 1.08); } 100% { transform: none; } }
+@keyframes rg-glint { 0% { opacity: 0; transform: translateX(-7px); } 45% { opacity: 1; } 100% { opacity: 0; transform: translateX(7px); } }
+
+/* ── Short effects (created on demand, removed when done) ── */
+.rg-fx { position: absolute; left: 0; top: 0; line-height: 1; white-space: nowrap; }
+.rg-glyph { font: 700 10px/1 ui-monospace, "Cascadia Code", Consolas, monospace; color: var(--rg-code); }
+.rg-z { font: 800 11px/1 Inter, system-ui, sans-serif; color: var(--rg-line); }
+.rg-spark { width: 6px; height: 6px; background: var(--rg-spark-a); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+.rg-spark--b { background: var(--rg-spark-b); }
+.rg-spark--c { background: var(--rg-spark-c); }
+.rg-tap { width: 8px; height: 8px; border: 1.5px solid var(--rg-spark-a); border-radius: 3px; }
+
+/* The way home: a light stream and rings below it when it rises,
+   air streaks, loose notes and a puff of dust when it comes down. */
+.rg-trail { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rg-trail path { fill: url(#rg-trail-fade); }
+.rg-trail-a { stop-color: var(--rg-stream); stop-opacity: 0.85; }
+.rg-trail-b { stop-color: var(--rg-stream-tip); stop-opacity: 0.5; }
+.rg-trail-b[offset="1"] { stop-opacity: 0; }
+.rg-ring { aspect-ratio: 3.6; border: 2px solid var(--rg-stream); border-radius: 50%; }
+.rg-air { width: 2.5px; border-radius: 2px; background: linear-gradient(transparent, var(--rg-air)); }
+.rg-leaf { width: 7px; height: 9px; border: 1px solid var(--rg-paper-line); border-radius: 1px; background: repeating-linear-gradient(var(--rg-paper) 0 1.5px, var(--rg-paper-line) 1.5px 2px); }
+.rg-puff { width: 8px; height: 8px; border-radius: 50%; background: var(--rg-puff); }
+
+.rg-bubble {
+  padding: 4px 8px;
+  border: 1.5px solid #6366f1;
+  border-radius: 9px;
+  background: #fff;
+  color: #1e1b4b;
+  font: 800 11px/1 Inter, system-ui, sans-serif;
+}
+.rg-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -4.5px;
+  left: 8px;
+  width: 5px;
+  height: 5px;
+  border: solid #6366f1;
+  border-width: 0 1.5px 1.5px 0;
+  background: inherit;
+  transform: rotate(45deg);
+}
+.rg-bubble--left::after { left: auto; right: 8px; }
+.rg-dots i { display: inline-block; width: 4px; height: 4px; margin: 0 1.5px; border-radius: 50%; background: #6366f1; animation: rg-dot 0.9s ease-in-out infinite alternate; }
+.rg-dots i:nth-child(2) { animation-delay: 0.2s; }
+.rg-dots i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes rg-dot { from { opacity: 0.25; transform: none; } to { opacity: 1; transform: translateY(-2px); } }
+
+.rg-term {
+  width: 152px;
+  height: 66px;
+  padding: 17px 8px 6px;
+  border: 1px solid rgba(99, 102, 241, 0.75);
+  border-radius: 8px;
+  background: var(--rg-term);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
+  color: #cbd5e1;
+  font: 500 9.5px/14px ui-monospace, "Cascadia Code", Consolas, monospace;
+  text-align: left;
+}
+.rg-term::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 7px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #f87171;
+  box-shadow: 8px 0 #fbbf24, 16px 0 #34d399;
+}
+.rg-term div { height: 14px; overflow: hidden; }
+.rg-term .is-err { color: #fca5a5; }
+.rg-term .is-ok { color: #6ee7b7; }
+
+.rg-bug { width: 17px; height: 17px; }
+.rg-bug svg, .rg-ok svg, .rg-bulb svg { display: block; width: 100%; height: 100%; }
+.rg-bug svg { animation: rg-bug 0.16s linear infinite alternate; }
+.rg-ok { width: 18px; height: 18px; }
+.rg-bulb { width: 16px; height: 16px; }
+@keyframes rg-bug { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+
+/* Keyboard users can pause the ghost; the button shows only on focus. */
+.rg-toggle {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 36;
+  padding: 10px 16px;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 999px;
+  background: var(--color-card, #fff);
+  color: var(--color-primary, #0f172a);
+  font-size: 14px;
+  font-weight: 600;
+}
+.rg-toggle:not(:focus) { width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
+
+@media (prefers-reduced-motion: reduce) {
+  .rg *, .rg { animation: none !important; }
+}
+@media print {
+  .rg-layer, .rg-toggle { display: none; }
+}
