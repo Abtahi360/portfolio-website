@@ -1,6 +1,6 @@
 /* ── Motion controller ────────────────────────────────────────
    Self-contained IIFE. Adds:
-     • Hero sequential entrance (left-side children, right card)
+     • Rest for looping animations that are off screen
      • Section heading stagger (kicker → title → subtitle)
      • Grid card stagger (education, projects, research, skills)
      • Inline-style cleanup so CSS hover continues to work
@@ -55,42 +55,18 @@
     }, delayMs + durationMs + 60 /* small buffer */);
   }
 
-  /* ── Hero entrance sequence ─────────────────────────────────
-     Runs synchronously so children are hidden before the very
-     first browser paint – no flash of visible content.       */
-  (function initHero() {
-    /* The opening intro brings the hero in itself. */
-    if (document.documentElement.hasAttribute("data-intro")) return;
+  /* The hero entrance is pure CSS (view/css/motion.css), so it does not
+     wait for the scripts.                                       */
 
-    var heroLeft  = document.querySelector(".hero-left");
-    var heroRight = document.querySelector(".hero-right");
-    if (!heroLeft || !heroRight) return;
-
-    /* Ordered set of left-column children to reveal in sequence */
-    var items = [
-      heroLeft.querySelector(".hero-meta"),
-      heroLeft.querySelector(".hero-name"),
-      heroLeft.querySelector(".hero-tagline"),
-      heroLeft.querySelector(".hero-badges"),
-      heroLeft.querySelector(".hero-actions"),
-      heroLeft.querySelector(".hero-footnote")
-    ].filter(Boolean);
-
-    /* Hide everything immediately */
-    items.forEach(function (el) { hide(el, 650, 16); });
-    hide(heroRight, 720, 20);
-
-    /* Reveal on the second rAF: browser has committed the
-       hidden state to screen, so no flicker possible.        */
-    requestAnimationFrame(function () {
-      requestAnimationFrame(function () {
-        items.forEach(function (el, i) {
-          show(el, i * 85, 650);
-        });
-        show(heroRight, 190, 720);
-      });
-    });
-  })();
+  /* ── Rest while out of sight ────────────────────────────────
+     Looping CSS animations pause in sections that are nowhere near
+     the screen and go on where they stopped.                   */
+  if (typeof IntersectionObserver === "function") {
+    var restObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { e.target.classList.toggle("is-resting", !e.isIntersecting); });
+    }, { rootMargin: "300px 0px" });
+    document.querySelectorAll("main > section").forEach(function (s) { restObs.observe(s); });
+  }
 
   /* ── Section child reveals ──────────────────────────────────
      prepareSection()  – hide header children + grid cards

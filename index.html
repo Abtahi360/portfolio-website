@@ -75,14 +75,15 @@
     ]
   }
   </script>
+  <link rel="preload" href="view/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="view/css/resume-cursor-effect.css?v=20261217-2">
-  <link rel="stylesheet" href="view/css/design.css?v=20261130">
+  <link rel="stylesheet" href="view/css/design.css?v=20261224">
   <link rel="stylesheet" href="view/css/contact-upgrade.css?v=20261130">
   <link rel="stylesheet" href="view/css/real-world-projects.css?v=20261224">
   <link rel="stylesheet" href="view/css/education.css">
   <link rel="stylesheet" href="view/css/experience.css">
   <link rel="stylesheet" href="view/css/gallery.css">
-  <link rel="stylesheet" href="view/css/motion.css">
+  <link rel="stylesheet" href="view/css/motion.css?v=20261224">
   <link rel="stylesheet" href="view/css/research.css?v=20261130">
   <!-- other-projects.css must load BEFORE project-discovery.css: the demo's
        .is-pdemo-* states win ties with the card styles. -->
@@ -96,18 +97,12 @@
   <link rel="stylesheet" href="view/css/reading-ghost.css?v=20261224">
   <link rel="stylesheet" href="view/css/site-intro.css?v=20261224">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
   <!-- Every visit starts in the light theme. -->
   <script src="controller/theme.js?v=20261224"></script>
   <!-- Opening intro: picks the day's intro (Bangladesh time) before the first paint. -->
-  <script src="controller/intro-schedule.js?v=20261224"></script>
+  <script src="controller/intro-schedule.js?v=20261224-2"></script>
   <meta name="google-site-verification" content="zhBnLDx3Z5Mdy-11aTI4vvPQZYoLo8eS42be5qH6dJ0" />
-  <script src="model/portfolio-data.js?v=20261224-2"></script>
-  <script src="model/drive-assets.js?v=20261224"></script>
   <link rel="preconnect" href="https://lh3.googleusercontent.com">
-  <script src="controller/contact-form.js"></script>
 </head>
 
 <body>
@@ -116,7 +111,7 @@
       <div class="nav">
         <div class="nav-left">
           <a href="index.html" class="nav-brand" aria-label="Abtahi Islam - Home">
-            <img src="view/assets/Images/logo.png" alt="Abtahi Islam logo" class="nav-logo-img">
+            <img src="view/assets/Images/logo.webp" alt="Abtahi Islam logo" class="nav-logo-img" width="829" height="301">
           </a>
         </div>
         <nav class="nav-links" aria-label="Primary navigation">
@@ -204,7 +199,7 @@
                 <div class="hero-profile-ring"></div>
                 <div class="hero-profile">
                   <!-- <img src="view/assets/Images/profile.jpg" alt="Profile portrait"> -->
-                  <img src="view/assets/Images/profile1.png" alt="Abtahi Islam - portrait" width="669" height="570">
+                  <img src="view/assets/Images/profile1.webp" alt="Abtahi Islam - portrait" width="669" height="570" fetchpriority="high">
                 </div>
                 <div class="hero-status-chip">
                   <div class="hero-status-dot"></div>
@@ -723,11 +718,14 @@
 
   </div><!-- /page -->
 
+  <script src="model/portfolio-data.js?v=20261224-3"></script>
+  <script src="model/drive-assets.js?v=20261224"></script>
+  <script src="controller/contact-form.js"></script>
   <script src="controller/view-repo-button.js"></script>
   <script src="model/project-details.js?v=20261130"></script>
   <script src="model/real-world-projects.js?v=20261224b"></script>
   <script src="controller/real-world-projects.js?v=20261224"></script>
-  <script src="controller/main.js?v=20261224-3"></script>
+  <script src="controller/main.js?v=20261224-4"></script>
   <script src="controller/project-filter.js?v=20261223"></script>
   <script src="controller/card-tilt.js?v=20261130"></script>
   <script src="controller/project-showcase.js?v=20261223"></script>
@@ -739,9 +737,9 @@
   <script src="controller/education.js"></script>
   <script src="controller/experience.js"></script>
   <script src="controller/gallery.js"></script>
-  <script src="controller/resume-cursor-effect.js?v=20261217-2"></script>
+  <script src="controller/resume-cursor-effect.js?v=20261224"></script>
   <script src="controller/scroll-to-top.js"></script>
-  <script src="controller/motion.js?v=20261224-2"></script>
+  <script src="controller/motion.js?v=20261224-3"></script>
   <script src="controller/reading-ghost.js?v=20261224-2"></script>
   <!-- After motion.js and reading-ghost.js: the intro replaces the hero entrance and hands its ghost over. -->
   <script src="controller/site-intro.js?v=20261224"></script>

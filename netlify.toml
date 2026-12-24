@@ -18,6 +18,11 @@
     Cache-Control = "public, max-age=31536000, immutable"
 
 [[headers]]
+  for = "/view/assets/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
   for = "/view/assets/documents/*"
   [headers.values]
     Cache-Control = "public, max-age=86400"

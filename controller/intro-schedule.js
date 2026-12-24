@@ -46,7 +46,8 @@
     now: Date.now(), seen: seen, search: location.search, hash: location.hash,
     reduced: matchMedia("(prefers-reduced-motion: reduce)").matches
   });
-  if (!name) return;
+  /* No intro: the hero makes its own entrance (view/css/motion.css), from the first paint. */
+  if (!name) { root.setAttribute("data-hero", ""); return; }
 
   root.setAttribute("data-intro", name);
   window.SiteIntroSeen = function () { try { sessionStorage.setItem(SEEN, "1"); } catch (e) { /* storage blocked */ } };
