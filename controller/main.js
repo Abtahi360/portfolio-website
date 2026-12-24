@@ -842,7 +842,7 @@
       var isDark = document.documentElement.getAttribute("data-theme") === "dark";
       var next = isDark ? "light" : "dark";
       document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem("portfolio-theme", next);
+      if (window.SiteTheme) window.SiteTheme.save(next);   /* for this visit only: controller/theme.js */
     });
   }
 

@@ -12,13 +12,7 @@
         onerror="this.onerror=null;this.href='/view/css/design.css'">
   <link rel="stylesheet" href="../css/project-detail.css"
         onerror="this.onerror=null;this.href='/view/css/project-detail.css'">
-  <script>
-    (function () {
-      var stored = localStorage.getItem("portfolio-theme");
-      var theme = stored === "dark" ? "dark" : "light";
-      document.documentElement.setAttribute("data-theme", theme);
-    })();
-  </script>
+  <script src="../../controller/theme.js?v=20261224"></script>
 </head>
 <body>
 <div class="detail-page">
@@ -94,7 +88,7 @@
 
   function applyTheme(t) {
     html.setAttribute("data-theme", t);
-    localStorage.setItem("portfolio-theme", t);
+    if (window.SiteTheme) window.SiteTheme.save(t);
     themeIcon.textContent = t === "dark" ? "☀️" : "🌙";
   }
 
