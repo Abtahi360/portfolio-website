@@ -94,6 +94,7 @@
   <link rel="stylesheet" href="view/css/research-books.css?v=20261224">
   <link rel="stylesheet" href="view/css/skill-blocks.css?v=20261224">
   <link rel="stylesheet" href="view/css/reading-ghost.css?v=20261224">
+  <link rel="stylesheet" href="view/css/site-intro.css?v=20261224">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -104,6 +105,8 @@
       if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
     })();
   </script>
+  <!-- Opening intro: picks the day's intro (Bangladesh time) before the first paint. -->
+  <script src="controller/intro-schedule.js?v=20261224"></script>
   <meta name="google-site-verification" content="zhBnLDx3Z5Mdy-11aTI4vvPQZYoLo8eS42be5qH6dJ0" />
   <script src="model/portfolio-data.js?v=20261224-2"></script>
   <script src="model/drive-assets.js?v=20261224"></script>
@@ -742,8 +745,10 @@
   <script src="controller/gallery.js"></script>
   <script src="controller/resume-cursor-effect.js?v=20261217-2"></script>
   <script src="controller/scroll-to-top.js"></script>
-  <script src="controller/motion.js?v=20261223"></script>
-  <script src="controller/reading-ghost.js?v=20261224"></script>
+  <script src="controller/motion.js?v=20261224-2"></script>
+  <script src="controller/reading-ghost.js?v=20261224-2"></script>
+  <!-- After motion.js and reading-ghost.js: the intro replaces the hero entrance and hands its ghost over. -->
+  <script src="controller/site-intro.js?v=20261224"></script>
 
   <button id="scroll-to-top" class="scroll-to-top" aria-label="Scroll to top">
     <svg class="scroll-to-top-icon" viewBox="0 0 24 24">
