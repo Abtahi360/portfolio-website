@@ -36,6 +36,9 @@
 .rb-page { position: absolute; top: 5px; left: 0; width: calc(var(--bw) - 5px); height: calc(var(--bh) - 10px); background: #fff linear-gradient(90deg, rgba(15, 23, 42, 0.16), rgba(15, 23, 42, 0.03) 5%, transparent 12%); color: #0f172a; font-size: 15px; line-height: 1.55; border-radius: 0 3px 3px 0; }
 .rb-left, .rb-face--back .rb-page { background: #fff linear-gradient(270deg, rgba(15, 23, 42, 0.16), rgba(15, 23, 42, 0.03) 5%, transparent 12%); border-radius: 3px 0 0 3px; }
 .rb-left { left: calc(var(--bw) * -1 + 5px); transform: translateZ(3px); }
+/* Its own 3D layer (below the cover at 1px). Without it, a button that moves on hover
+   drops behind the page and mouse clicks on the right page miss it. */
+.rb-right { transform: translateZ(0.5px); }
 .rb-right.is-blank { background: linear-gradient(90deg, rgba(0, 0, 0, 0.2), transparent 22%), var(--c); }
 .rb-book:not(.is-open) .rb-page { box-shadow: none !important; }
 .rb-book:not(.is-open) .rb-right { transform: translateZ(-1px); }

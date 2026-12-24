@@ -49,6 +49,12 @@ test("skills are linked only to work that names them", () => {
   expect(of("MATLAB")).toEqual([]);
 });
 
+test("both open pages have their own 3D layer, so their links take mouse clicks", () => {
+  const css = read("view/css/research-books.css");
+  expect(css).toMatch(/\.rb-left \{[^}]*transform: translateZ\(3px\)/);
+  expect(css).toMatch(/^\.rb-right \{ transform: translateZ\(0\.5px\); \}/m);
+});
+
 test("without 3D support the original list stays visible", () => {
   expect(document.querySelectorAll("#research-list > .pub")).toHaveLength(3);
   expect(document.querySelector(".is-books, .is-blocks")).toBeNull();
