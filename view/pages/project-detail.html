@@ -6,6 +6,7 @@
   <title>Project Details — Abtahi Islam</title>
   <link rel="icon" type="image/png" href="../../favicon.png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://lh3.googleusercontent.com">
   
   <link rel="stylesheet" href="../css/design.css"
         onerror="this.onerror=null;this.href='/view/css/design.css'">
@@ -72,13 +73,15 @@
 
 <div class="detail-lightbox" id="detail-lightbox" role="dialog" aria-modal="true">
   <button class="detail-lightbox-close" id="lightbox-close" aria-label="Close">×</button>
-  <img id="lightbox-img" src="" alt="">
+  <img id="lightbox-img" alt="" referrerpolicy="no-referrer">
 </div>
 
 <style>
 @keyframes spin { to { transform: rotate(360deg); } }
 </style>
 
+<script src="../../model/real-world-projects.js?v=20261224"></script>
+<script src="../../model/drive-assets.js?v=20261224"></script>
 <script>
 
 (function () {
@@ -111,11 +114,33 @@
     return new URLSearchParams(window.location.search).get(name);
   }
 
+  /* Project images are served from Google Drive (model/drive-assets.js).
+     Paths in the data are relative to the site root; this page sits two
+     folders down, so the local fallback gets a "../../" prefix.        */
+  function localSrc(path) {
+    return "../../" + path;
+  }
+  function driveSrc(path, width, quality) {
+    return typeof driveAssets !== "undefined" ? driveAssets.image(path, width, quality) : path;
+  }
+  function imgSrc(path, width, quality) {
+    var src = driveSrc(path, width, quality);
+    return src === path ? localSrc(path) : src;
+  }
+
   /* ── Load project data ─────────────────────────────── */
   var projectId = qp("id");
   var project   = null;
 
-  try {
+  // 1) The project list loaded on this page (always current)
+  if (typeof realWorldProjects !== "undefined") {
+    for (var j = 0; j < realWorldProjects.length; j++) {
+      if (realWorldProjects[j].id === projectId) { project = realWorldProjects[j]; break; }
+    }
+  }
+
+  // 2) Fallback: the copy the portfolio page stored before navigating here
+  if (!project) try {
     var cached = sessionStorage.getItem("rw_projects_cache");
     if (cached) {
       var list = JSON.parse(cached);
@@ -124,13 +149,6 @@
       }
     }
   } catch (e) { /* sessionStorage unavailable */ }
-
-  // 2) Fallback: globally loaded model script
-  if (!project && typeof realWorldProjects !== "undefined") {
-    for (var j = 0; j < realWorldProjects.length; j++) {
-      if (realWorldProjects[j].id === projectId) { project = realWorldProjects[j]; break; }
-    }
-  }
 
   /* ── Not found ─────────────────────────────────────── */
   if (!project) {
@@ -183,12 +201,16 @@
     '<div class="detail-tags">' + tagsHtml + "</div>" +
     '<div class="detail-hero-actions">' + actionsHtml + "</div>";
 
-  // Cover image — path is relative to site root, prepend ../../ to reach root from /view/pages/
+  // Cover image
   if (project.coverImage) {
     var coverDiv = document.createElement("div");
     coverDiv.className = "detail-cover";
-    coverDiv.innerHTML =
-      '<img src="../../' + esc(project.coverImage) + '" alt="' + esc(project.title) + ' screenshot">';
+    var coverImg = document.createElement("img");
+    coverImg.referrerPolicy = "no-referrer";
+    coverImg.src = imgSrc(project.coverImage, 1600);
+    if (coverImg.getAttribute("src") !== localSrc(project.coverImage)) coverImg.setAttribute("data-local-src", localSrc(project.coverImage));
+    coverImg.alt = project.title + " screenshot";
+    coverDiv.appendChild(coverImg);
     document.getElementById("detail-hero").after(coverDiv);
   }
 
@@ -280,11 +302,14 @@
       var item = document.createElement("div");
       item.className = "detail-gallery-item";
       var img = document.createElement("img");
-      img.src = "../../" + src;
+      img.referrerPolicy = "no-referrer";
+      img.src = imgSrc(src, 800);
+      if (img.getAttribute("src") !== localSrc(src)) img.setAttribute("data-local-src", localSrc(src));
       img.alt = project.title + " screenshot";
       img.loading = "lazy";
+      img.decoding = "async";
       item.appendChild(img);
-      item.addEventListener("click", function () { openLightbox("../../" + src); });
+      item.addEventListener("click", function () { openLightbox(imgSrc(src, 2000, 90), localSrc(src)); });
       document.getElementById("detail-gallery").appendChild(item);
     });
   }
@@ -333,7 +358,9 @@
   /* ── Lightbox ──────────────────────────────────────── */
   var lb    = document.getElementById("detail-lightbox");
   var lbImg = document.getElementById("lightbox-img");
-  function openLightbox(src) {
+  function openLightbox(src, fallback) {
+    if (fallback && src !== fallback) lbImg.setAttribute("data-local-src", fallback);
+    else lbImg.removeAttribute("data-local-src");
     lbImg.src = src;
     lb.classList.add("open");
     document.body.style.overflow = "hidden";
@@ -341,7 +368,8 @@
   function closeLightbox() {
     lb.classList.remove("open");
     document.body.style.overflow = "";
-    lbImg.src = "";
+    lbImg.removeAttribute("data-local-src");
+    lbImg.removeAttribute("src");
   }
   document.getElementById("lightbox-close").addEventListener("click", closeLightbox);
   lb.addEventListener("click", function (e) { if (e.target === lb) closeLightbox(); });

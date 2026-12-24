@@ -78,7 +78,7 @@
   <link rel="stylesheet" href="view/css/resume-cursor-effect.css?v=20261217-2">
   <link rel="stylesheet" href="view/css/design.css?v=20261130">
   <link rel="stylesheet" href="view/css/contact-upgrade.css?v=20261130">
-  <link rel="stylesheet" href="view/css/real-world-projects.css?v=20261130">
+  <link rel="stylesheet" href="view/css/real-world-projects.css?v=20261224">
   <link rel="stylesheet" href="view/css/education.css">
   <link rel="stylesheet" href="view/css/experience.css">
   <link rel="stylesheet" href="view/css/gallery.css">
@@ -91,6 +91,8 @@
   <!-- 3D showcase + certificate wall: after the card / demo styles they override. -->
   <link rel="stylesheet" href="view/css/project-showcase.css?v=20261223">
   <link rel="stylesheet" href="view/css/cert-scatter.css?v=20261223">
+  <link rel="stylesheet" href="view/css/research-books.css?v=20261224">
+  <link rel="stylesheet" href="view/css/skill-blocks.css?v=20261224">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -102,7 +104,9 @@
     })();
   </script>
   <meta name="google-site-verification" content="zhBnLDx3Z5Mdy-11aTI4vvPQZYoLo8eS42be5qH6dJ0" />
-  <script src="model/portfolio-data.js?v=20261130"></script>
+  <script src="model/portfolio-data.js?v=20261224-2"></script>
+  <script src="model/drive-assets.js?v=20261224"></script>
+  <link rel="preconnect" href="https://lh3.googleusercontent.com">
   <script src="controller/contact-form.js"></script>
 </head>
 
@@ -193,9 +197,6 @@
                 Download Resume (PDF)
               </a>
             </div>
-            <div class="hero-footnote">
-              Within 10 seconds, recruiters can access CV, projects, research, and contact.
-            </div>
           </div>
           <div class="hero-right">
             <div class="hero-card">
@@ -258,9 +259,6 @@
               <div class="section-kicker">Experience</div>
               <h2 class="section-title" id="experience-title">Professional Journey &amp; Contributions</h2>
             </div>
-            <div class="section-subtitle">
-              Roles, responsibilities and the work I have contributed to along the way.
-            </div>
           </div>
           <div class="exp-timeline" id="experience-timeline">
             <!-- Rendered by controller/experience.js from portfolioData.experience -->
@@ -289,9 +287,6 @@
               <div class="section-kicker">Education</div>
               <h2 class="section-title" id="education-title">Educational History</h2>
             </div>
-            <div class="section-subtitle">
-              A summary of my academic journey, highlighting key milestones and achievements.
-            </div>
           </div>
           <div class="edu-journey" id="education-grid">
             <!-- Rendered by controller/main.js (markup) and animated by controller/education.js -->
@@ -307,10 +302,6 @@
           <div class="section-header">
             <div>
               <div class="section-kicker">Projects</div>
-            </div>
-            <div class="section-subtitle">
-              A collection of projects that highlight my skills in software development, machine learning, and data
-              science.
             </div>
           </div>
 
@@ -386,9 +377,6 @@
               <div class="section-kicker">Research</div>
               <h2 class="section-title">Research & Publications</h2>
             </div>
-            <div class="section-subtitle">
-              Research contributions that bridge innovation, ethics, and practical implementation.
-            </div>
           </div>
           <!-- Rendered from portfolioData.research by controller/research.js:
                summary line, All / Journals / Conferences / Books filter,
@@ -410,10 +398,6 @@
               <div class="section-kicker">Skills</div>
               <h2 class="section-title">Technical strengths</h2>
             </div>
-            <div class="section-subtitle">
-              A strong technical foundation built through hands-on projects, continuous learning, and practical
-              problem-solving.
-            </div>
           </div>
           <div class="skills-grid" id="skills-grid"></div>
         </div>
@@ -426,9 +410,6 @@
             <div>
               <div class="section-kicker">Achievements</div>
               <h2 class="section-title">Certificates & recognition</h2>
-            </div>
-            <div class="section-subtitle">
-              Recognitions that represent my growth, technical expertise, and passion for continuous improvement.
             </div>
           </div>
           <!-- Deck → scatter wall (controller/cert-scatter.js) -->
@@ -447,9 +428,6 @@
             <div>
               <div class="section-kicker">Photo Gallery</div>
               <h2 class="section-title" id="gallery-title">Visual Archive</h2>
-            </div>
-            <div class="section-subtitle">
-              Moments from campus, research, industry visits and everyday life. The collection updates itself whenever new photos or videos are added.
             </div>
           </div>
 
@@ -518,9 +496,6 @@
             <div>
               <div class="section-kicker">Contact</div>
               <h2 class="section-title">Let's build something</h2>
-            </div>
-            <div class="section-subtitle">
-              Let's connect and build meaningful solutions together.
             </div>
           </div>
           <div class="contact-layout">
@@ -735,7 +710,7 @@
       </div>
       <div class="footer-bottom">
         <div class="footer-bottom-inner">
-          <div>© 2026 Abtahi Islam. Portfolio tailored for software and ML roles.</div>
+          <div>© 2026 Abtahi Islam.</div>
           <div class="footer-bottom-badges">
             <span class="footer-tech-badge">HTML</span>
             <span class="footer-tech-badge">CSS</span>
@@ -750,14 +725,16 @@
 
   <script src="controller/view-repo-button.js"></script>
   <script src="model/project-details.js?v=20261130"></script>
-  <script src="model/real-world-projects.js?v=20261130"></script>
-  <script src="controller/real-world-projects.js"></script>
-  <script src="controller/main.js?v=20261130"></script>
+  <script src="model/real-world-projects.js?v=20261224"></script>
+  <script src="controller/real-world-projects.js?v=20261224"></script>
+  <script src="controller/main.js?v=20261224-2"></script>
   <script src="controller/project-filter.js?v=20261223"></script>
   <script src="controller/card-tilt.js?v=20261130"></script>
   <script src="controller/project-showcase.js?v=20261223"></script>
   <script src="controller/cert-scatter.js?v=20261223"></script>
-  <script src="controller/research.js?v=20261130"></script>
+  <script src="controller/research.js?v=20261224"></script>
+  <script src="controller/research-books.js?v=20261224"></script>
+  <script src="controller/skill-blocks.js?v=20261224"></script>
   <script src="controller/project-discovery-demo.js?v=20261223"></script>
   <script src="controller/education.js"></script>
   <script src="controller/experience.js"></script>
