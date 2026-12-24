@@ -493,6 +493,10 @@ const portfolioData = {
        facts         short, verifiable highlights shown as chips
        methods       methods named in the abstract
        contribution  your own part of the work
+       cover         optional book cover (controller/research-books.js):
+                     art { type: "rings", core, total } | { type: "dots", count }
+                     | { type: "waves" }, plus a short caption. Use real numbers
+                     from the paper only
        doi           bare DOI (10.xxxx/...); links.researchgate is optional */
   selfName: "Abtahi Islam",
   /* Research filter tabs (after "All") and the publication types each one
@@ -534,6 +538,7 @@ const portfolioData = {
       tldr: "Federated cancer-diagnosis models often performed close to centralized baselines, but only on simulated partitions of public data; none of the core studies reported external, prospective or workflow-level validation.",
       methods: ["Narrative review", "PRISMA 2020-informed reporting", "PubMed, Scopus, IEEE Xplore, Web of Science"],
       abstract: "Federated learning (FL) allows institutions to train shared models without pooling raw patient data, but keeping data local does not by itself guarantee privacy, clinical validity, or deployability. This narrative review, informed by PRISMA 2020 reporting items, examines the evidence, barriers, and clinical readiness of FL-based cancer diagnosis, with particular attention to low-resource settings. Searches of PubMed, Scopus, IEEE Xplore, and Web of Science (January 2021 to June 2026) yielded 38 records for synthesis. Eleven were primary or directly relevant studies of federated oncology readiness: nine simulated FL evaluations, one real institutional infrastructure prototype without verified cross-site training, and one privacy-aware cancer-diagnostic study without a reported federated-client configuration. The other 27 were contextual records, comprising 15 FL-focused reviews and 12 records on oncology AI and low-resource care. The core studies addressed skin, nail, breast, lung, brain, hematological, and endometrial cancers, and none reported external, prospective, or workflow-level validation. Within-study comparisons often showed FL performance close to a centralized baseline, but only on simulated partitions of public data. Calibration, patient-level data separation, privacy accounting, and computational cost were inconsistently reported. We compare aggregation and privacy mechanisms, propose a minimum clinical-evaluation set, map the evidence onto a preliminary six-stage clinical-readiness framework, and outline research priorities for resource-constrained oncology.",
+      cover: { art: { type: "rings", core: 11, total: 38 }, caption: "38 records, 11 core studies" },
       keywords: ["Federated learning", "Cancer diagnosis", "Oncology AI", "Privacy-preserving learning", "Low-resource healthcare"],
       doi: "10.3390/informatics13120204",
       links: {
@@ -569,6 +574,7 @@ const portfolioData = {
       methods: ["Survey", "Statistical analysis"],
       contribution: ["Survey design", "Statistical analysis", "Chi-square testing", "Regression modeling", "Ethical framework development"],
       abstract: "This study explores the ethical boundaries of AI in academic work, examining assistance versus plagiarism. A survey of 498 respondents revealed correlations between AI usage frequency, dependency, and critical engagement. Statistical analysis highlighted concerns about inaccuracies, misuse, and absent institutional policies. Findings emphasize responsible integration, ethical frameworks, and educational interventions to ensure AI enhances learning while preserving academic integrity.",
+      cover: { art: { type: "dots", count: 498 }, caption: "498 survey respondents" },
       keywords: ["AI Ethics", "AI Dependency", "Academic Integrity", "Responsible AI Integration", "AI Tools in Education"],
       doi: "10.11591/ijece.v16i2.pp924-944"
     },
@@ -583,6 +589,7 @@ const portfolioData = {
       methods: ["Survey", "SPSS", "Chi-square testing", "Multinomial logistic regression"],
       contribution: ["Survey design", "SPSS analysis", "Chi-square testing", "Regression modeling", "Research interpretation"],
       abstract: "This study explores the role of artificial intelligence in sustainable textile waste management, focusing on predictive modelling, recycling innovation, and AI-driven waste reduction strategies. This study examines AI adoption in textile waste management using survey data, SPSS analysis, chi-square testing, and multinomial logistic regression. Findings show that occupation strongly influences AI awareness, while high costs and limited awareness remain key barriers to implementation.",
+      cover: { art: { type: "waves" }, caption: "Survey study" },
       keywords: ["Artificial Intelligence", "Textile Waste Management", "Predictive Modelling", "Recycling Innovation", "Sustainability"],
       links: {
         researchgate: "https://www.researchgate.net/publication/400526019_Artificial_Intelligence_in_Textile_Waste_Management_Exploring_Predictive_Modelling_Recycling_Innovations_and_Sustainable_Solutions"
