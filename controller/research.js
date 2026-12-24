@@ -189,7 +189,7 @@
     var cert = certificateFor(pub);
     if (cert) {
       out.push(
-        '<a class="pub-btn pub-btn--cert" href="' + esc(cert.image) + '" target="_blank" rel="noopener noreferrer">' +
+        '<a class="pub-btn pub-btn--cert" href="' + esc(typeof driveAssets !== "undefined" ? driveAssets.link(cert.image) : cert.image) + '" target="_blank" rel="noopener noreferrer">' +
         "<span>View certificate</span>" + EXT_ICON +
         '<span class="visually-hidden"> (' + esc(cert.title) + ", opens in a new tab)</span></a>"
       );
