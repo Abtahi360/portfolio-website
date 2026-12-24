@@ -41,6 +41,11 @@
 
 .rw-grid > .rw-card:only-child { grid-column: 1 / -1; max-width: 560px; }
 
+/* Three cards side by side on wide screens */
+@media (min-width: 1100px) {
+  .rw-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
 .rw-card {
   background: var(--color-card);
   border: 1px solid var(--color-border);

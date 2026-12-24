@@ -375,6 +375,15 @@
   var PROJECT_IMG_W = 1200;
   var PROJECT_IMG_H = 750;
 
+  /* Images and files hosted on Google Drive (model/drive-assets.js);
+     without that map the local path is used as it is. */
+  function driveImage(path, width) {
+    return typeof driveAssets !== "undefined" ? driveAssets.image(path, width) : path;
+  }
+  function driveLink(path) {
+    return typeof driveAssets !== "undefined" ? driveAssets.link(path) : path;
+  }
+
   function projectMedia(project) {
     if (project.media && project.media.length) return project.media.slice(0, 2);
     /* Legacy shape: images: ["path", ...] */
@@ -387,7 +396,8 @@
     var isBack = role === "back";
     return (
       '<figure class="xp-shot xp-shot--' + role + '"' + (isBack ? ' aria-hidden="true"' : "") + ">" +
-      '<img src="' + eduEsc(item.src) + '"' +
+      '<img src="' + eduEsc(driveImage(item.src, 960)) + '"' +
+      (driveImage(item.src, 960) !== item.src ? ' data-local-src="' + eduEsc(item.src) + '" referrerpolicy="no-referrer"' : "") +
       ' alt="' + (isBack ? "" : eduEsc(item.alt)) + '"' +
       ' width="' + PROJECT_IMG_W + '" height="' + PROJECT_IMG_H + '"' +
       ' loading="lazy" decoding="async">' +
@@ -648,7 +658,7 @@
           (cert.skills ? '<div class="cert-skills"><span>Skills:</span> ' + eduEsc(cert.skills) + "</div>" : "") +
           (cert.note ? '<div class="cert-skills cert-note">' + eduEsc(cert.note) + "</div>" : "") +
           '<div class="research-actions">' +
-          '<a href="' + eduEsc(cert.image) + '" class="link-pill cert-view-link" target="_blank" rel="noopener noreferrer"' +
+          '<a href="' + eduEsc(driveLink(cert.image)) + '" class="link-pill cert-view-link" target="_blank" rel="noopener noreferrer"' +
           ' aria-label="View certificate: ' + eduEsc(cert.title) + (isPdf ? " (PDF, opens in a new tab)" : " (opens in a new tab)") + '">' +
           "View Certificate" + (isPdf ? ' <span class="cert-format">PDF</span>' : "") +
           ' <span class="link-icon" aria-hidden="true">↗</span></a>' +
