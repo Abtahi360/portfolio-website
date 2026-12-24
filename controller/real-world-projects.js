@@ -20,9 +20,13 @@
       card.setAttribute("aria-label", "View details for " + project.title);
 
       // Cover image
+      var coverSrc = project.coverImage && typeof driveAssets !== "undefined"
+        ? driveAssets.image(project.coverImage, 900)
+        : project.coverImage;
       var coverHtml = project.coverImage
         ? '<img src="' +
-        escHtml(project.coverImage) +
+        escHtml(coverSrc) +
+        (coverSrc !== project.coverImage ? '" referrerpolicy="no-referrer" data-local-src="' + escHtml(project.coverImage) : "") +
         '" alt="' +
         escHtml(project.title) +
         ' preview" loading="lazy">'

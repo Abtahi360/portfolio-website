@@ -233,6 +233,108 @@ var realWorldProjects = [
       "view/assets/Images/Electricity Billing System/6.png",
       "view/assets/Images/Electricity Billing System/7.png",
     ]
+  },
+  {
+    /* ── Identity ───────────────────────────────────────── */
+    id: "portfolio-website",
+    title: "Personal Portfolio Website",
+    subtitle: "The site you are on: a recruiter-focused portfolio built with plain HTML, CSS and JavaScript, with no framework and no build step. " +
+      "It brings experience, education, projects, research, skills, certificates and a self-updating photo gallery into one fast single page, with full case-study pages like this one for featured work.",
+
+    /* ── Card thumbnail ──────────────────────────────────── */
+    coverImage: "view/assets/Images/Portfolio Website/cover.webp",
+
+    tags: ["HTML5", "CSS3", "JavaScript", "Netlify Functions", "Google Drive API"],
+
+    stars: 2,
+    forks: 0,
+
+    /* ── Short description for card ──────────────────────── */
+    description:
+      "My own portfolio: a framework-free single-page site with a 3D project showcase, light and dark themes, " +
+      "case-study pages and a photo gallery that updates itself from Google Drive.",
+
+    repoUrl: "https://github.com/Abtahi360/portfolio-website",
+    liveUrl: "https://abtahiislam.netlify.app",
+
+    stats: [
+      { value: "Since Feb 2026", label: "Timeline" },
+      { value: "Solo", label: "Team size" },
+      { value: "Live", label: "Status" }
+    ],
+
+    /* ── Numbered sections on detail page ────────────────── */
+    sections: [
+      {
+        number: "01",
+        title: "The Challenge",
+        heading: "The Challenge",
+        body:
+          "A CV and a list of GitHub repositories do not show the work well. A recruiter gives a profile a few seconds, " +
+          "so the CV, the best projects, the research and a way to get in touch all have to be one click away. " +
+          "The content also changes often: new projects, certificates and photos arrive every few weeks, and editing HTML by hand each time is slow and error-prone.",
+        highlights: [
+          "Make the CV, projects, research and contact reachable in seconds.",
+          "Show 20+ projects without turning the page into an endless list.",
+          "Update content without touching layout code.",
+          "Stay fast on phones and slow connections."
+        ]
+      },
+      {
+        number: "02",
+        title: "The Solution",
+        heading: "The Solution",
+        body:
+          "A single-page site with the content kept apart from the views. Every project, certificate, publication and role lives in plain JavaScript data files (model/), " +
+          "small controllers render them (controller/), and the styles sit in view/css. Adding a project means adding one object to a list.",
+        highlights: [
+          "3D showcase for projects with a grid view, category filters, arrows, swipe and keyboard control.",
+          "Case-study pages for featured work, with a video walkthrough, screenshots and tech stack.",
+          "Light and dark themes, remembered for each visitor.",
+          "Photo gallery fed by a Netlify Function that calls the Google Drive API; the API key stays on the server and responses are cached at the CDN.",
+          "Research section with filters, abstracts and one-click APA citations.",
+          "Contact form handled by Netlify Forms."
+        ]
+      },
+      {
+        number: "03",
+        title: "Results & Impact",
+        heading: "Results & Impact",
+        body:
+          "The site is live at abtahiislam.netlify.app and redeploys automatically from GitHub on every push. " +
+          "Publishing a new photo now only means dropping it into a Google Drive folder, and project and certificate images are served from Google Drive at the size each slot needs.",
+        highlights: [
+          "No framework and no build step: the browser loads the files as they are.",
+          "A Jest test suite checks the data, the rendering and the gallery function.",
+          "SEO groundwork: structured data (JSON-LD), Open Graph tags, a canonical URL, a full favicon set and llms.txt.",
+          "Animations respect the visitor's reduced-motion setting."
+        ]
+      }
+    ],
+
+    /* ── Tech stack shown in sidebar ─────────────────────── */
+    techStack: [
+      { category: "Frontend", items: ["HTML5", "CSS3", "Vanilla JavaScript"] },
+      { category: "Backend", items: ["Netlify Functions (Node.js)"] },
+      { category: "APIs", items: ["Google Drive API v3", "YouTube embed"] },
+      { category: "Testing", items: ["Jest", "jsdom"] },
+      { category: "Deployment", items: ["Netlify", "GitHub"] }
+    ],
+
+    /* ── YouTube video ID ─────────────────────────────────── */
+    youtubeVideoId: "szOhnVN-PCs",
+
+    /* ── Gallery screenshots ──────────────────────────────── */
+    gallery: [
+      "view/assets/Images/Portfolio Website/1.webp",
+      "view/assets/Images/Portfolio Website/2.webp",
+      "view/assets/Images/Portfolio Website/3.webp",
+      "view/assets/Images/Portfolio Website/4.webp",
+      "view/assets/Images/Portfolio Website/5.webp",
+      "view/assets/Images/Portfolio Website/6.webp",
+      "view/assets/Images/Portfolio Website/7.webp",
+      "view/assets/Images/Portfolio Website/8.webp"
+    ]
   }
 
   /* ── Add more projects here ──────────────────────────────
