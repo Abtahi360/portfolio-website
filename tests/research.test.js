@@ -82,6 +82,15 @@ describe("Research data", () => {
     expect(data.research.filter((x) => x.certificateId === cert.id)).toHaveLength(1);
   });
 
+  test("the Aspire Leaders Program certificate is listed second and its PDF is on disk", () => {
+    const cert = data.certificates.find((c) => c.id === "cert-aspire-leaders-program-2026");
+    expect(cert).toBeDefined();
+    expect(data.certificates.indexOf(cert)).toBe(1);
+    expect(cert.title).toBe("Aspire Leaders Program 2026");
+    expect(cert.image).toBe("view/assets/Images/Aspire-Leaders-Program-2026-Certificate.pdf");
+    expect(fs.existsSync(path.join(root, cert.image))).toBe(true);
+  });
+
   test("contains no Unicode mathematical bold/italic characters", () => {
     expect(MATH_ALNUM.test(JSON.stringify(data.research))).toBe(false);
   });
@@ -430,13 +439,13 @@ describe("Hero snapshot counts", () => {
   const rw = () => new Function(rwSrc + "; return realWorldProjects;")();
   const val = (k) => Number(text(document.querySelector('[data-stat="' + k + '"]')));
 
-  test("current values: 23 projects, 3 research works, 15 certificates", () => {
+  test("current values: 23 projects, 3 research works, 16 certificates", () => {
     const data = freshData();
     loadHero(data, rw());
     expect(val("projects")).toBe(rw().length + data.projects.length);
     expect(val("projects")).toBe(23);
     expect(val("research")).toBe(3);
-    expect(val("certificates")).toBe(15);
+    expect(val("certificates")).toBe(16);
   });
 
   test("follow the data when it changes", () => {
@@ -462,7 +471,7 @@ describe("Hero snapshot counts", () => {
     loadHero(data, rw());
     expect(val("projects")).toBe(23);
     expect(val("research")).toBe(3);
-    expect(val("certificates")).toBe(15);
+    expect(val("certificates")).toBe(16);
   });
 
   test("ongoing work and non-published types do not inflate Research Works", () => {
@@ -488,9 +497,9 @@ describe("Hero snapshot counts", () => {
     window.IntersectionObserver = IO;
     new Function("portfolioData", "realWorldProjects", mainSrc)(data, rw());
     const real = document.querySelectorAll("#cert-grid > .cert-card[data-cert-id]");
-    expect(real).toHaveLength(15);
+    expect(real).toHaveLength(16);
     const ids = Array.from(real).map((c) => c.getAttribute("data-cert-id"));
-    expect(new Set(ids).size).toBe(15);
+    expect(new Set(ids).size).toBe(16);
     const pdf = document.querySelector('[data-cert-id="cert-informatics-4632825-acceptance"] a');
     expect(pdf.getAttribute("href")).toBe("view/assets/Images/Acceptance-Certificate-informatics-4632825.pdf");
     expect(pdf.rel).toContain("noopener");

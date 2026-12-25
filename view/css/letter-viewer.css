@@ -1,0 +1,286 @@
+/* ══════════════════════════════════════════════════════════════
+   Letter viewer — modal dialog for the appointment letter.
+   Markup and behaviour: controller/letter-viewer.js
+   The <dialog> is the full-screen backdrop; .lv-panel is the window.
+   ══════════════════════════════════════════════════════════════ */
+
+html.lv-lock { overflow: hidden; }
+
+.lv {
+  --lv-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --lv-desk: #E8EDF4;
+  --lv-ink: #0B6680;
+  --lv-focus: #0369A1;
+  --lv-glow-rgb: 8 145 178;
+
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: rgb(5 8 16 / 0.72);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: var(--color-primary);
+}
+
+[data-theme="dark"] .lv {
+  --lv-desk: #0B1220;
+  --lv-ink: #67E8F9;
+  --lv-focus: #67E8F9;
+  --lv-glow-rgb: 34 211 238;
+}
+
+.lv::backdrop { background: transparent; }
+
+.lv[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: lv-fade 0.22s ease-out backwards;
+}
+
+/* ── Panel ─────────────────────────────────────────────────── */
+.lv-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(900px, calc(100vw - 32px));
+  height: min(calc(100vh - 40px), 1100px);
+  height: min(calc(100dvh - 40px), 1100px);
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--color-card);
+  box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.6);
+}
+
+/* Thin accent line along the top edge */
+.lv-panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  height: 2px;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-secondary-end));
+}
+
+.lv[open] .lv-panel { animation: lv-rise 0.32s var(--lv-ease) backwards; }
+.lv[open] .lv-sheet { animation: lv-sheet-in 0.32s var(--lv-ease) 0.06s backwards; }
+
+.lv.is-closing[open] {
+  animation: lv-out 0.18s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes lv-fade { from { opacity: 0; } }
+@keyframes lv-out { to { opacity: 0; } }
+@keyframes lv-rise { from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.985); } }
+@keyframes lv-sheet-in { from { opacity: 0; transform: translate3d(0, 14px, 0); } }
+
+/* ── Header ────────────────────────────────────────────────── */
+.lv-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 14px 12px 18px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.lv-logo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #FFFFFF;
+}
+
+.lv-logo[hidden] { display: none; }
+.lv-logo img { width: 100%; height: 100%; object-fit: contain; }
+
+.lv-titles { flex: 1; min-width: 0; }
+
+.lv-title,
+.lv-sub {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.lv-title {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--color-primary);
+}
+
+.lv-sub {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--color-muted);
+}
+
+.lv-tools {
+  flex: none;
+  display: flex;
+  gap: 6px;
+}
+
+.lv-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--lv-ink);
+  cursor: pointer;
+  transition: background 0.2s ease-out, border-color 0.2s ease-out;
+}
+
+.lv-btn:hover,
+.lv-btn[aria-pressed="true"] {
+  background: rgb(var(--lv-glow-rgb) / 0.1);
+  border-color: rgb(var(--lv-glow-rgb) / 0.5);
+}
+
+.lv-btn:disabled { opacity: 0.45; cursor: default; }
+
+.lv-btn:focus-visible,
+.lv-error a:focus-visible {
+  outline: 2px solid var(--lv-focus);
+  outline-offset: 2px;
+}
+
+.lv-zoom .lv-icon-out,
+.lv-zoom[aria-pressed="true"] .lv-icon-in { display: none; }
+.lv-zoom[aria-pressed="true"] .lv-icon-out { display: block; }
+
+/* ── Desk + sheet ──────────────────────────────────────────── */
+/* The sheet is centred by auto margins: when it is larger than the desk
+   they collapse, so no edge is ever pushed out of reach. */
+.lv-desk {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 24px;
+  background: var(--lv-desk);
+}
+
+.lv-desk:focus-visible {
+  outline: 2px solid var(--lv-focus);
+  outline-offset: -2px;
+}
+
+.lv-sheet {
+  position: relative;
+  flex: none;
+  width: min(100%, 780px);
+  margin: auto;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #FFFFFF;
+  box-shadow:
+    0 1px 2px rgb(15 23 42 / 0.12),
+    0 8px 18px -8px rgb(15 23 42 / 0.22),
+    0 30px 60px -24px rgb(15 23 42 / 0.35);
+  cursor: zoom-in;
+  touch-action: manipulation;
+}
+
+.lv-sheet[hidden] { display: none; }
+
+.lv.is-zoomed .lv-sheet {
+  width: 1280px;
+  cursor: zoom-out;
+}
+
+.lv-img {
+  width: 100%;
+  height: auto;
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+}
+
+.lv-sheet.is-loaded .lv-img { opacity: 1; }
+
+.lv-sheet.is-loading::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, #FFFFFF 30%, #E9EEF5 50%, #FFFFFF 70%);
+  background-size: 200% 100%;
+  animation: lv-shimmer 1.3s linear infinite;
+}
+
+@keyframes lv-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+.lv-error {
+  margin: auto;
+  text-align: center;
+  font-size: 14.5px;
+  color: var(--color-muted);
+}
+
+.lv-error a {
+  display: inline-block;
+  min-height: 44px;
+  line-height: 44px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--lv-ink);
+}
+
+/* ── Phones: full screen ───────────────────────────────────── */
+@media (max-width: 720px) {
+  .lv-panel {
+    width: 100%;
+    height: 100%;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    border: 0;
+    border-radius: 0;
+  }
+  .lv-head { gap: 8px; padding: 10px 8px 8px 12px; }
+  .lv-logo,
+  .lv-logo[hidden],
+  .lv-dl { display: none; }
+  .lv-title { font-size: 15px; }
+  .lv-sub { font-size: 12px; }
+  .lv-tools { gap: 4px; }
+  .lv-desk { padding: 12px; }
+  .lv.is-zoomed .lv-sheet { width: 240%; }
+}
+
+/* ── Reduced motion ────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .lv,
+  .lv[open],
+  .lv *,
+  .lv *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

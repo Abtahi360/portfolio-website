@@ -42,6 +42,12 @@
   [headers.values]
     Cache-Control = "public, max-age=86400"
 
+# The service worker is checked on every visit, so a change (or OFF) arrives at once.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
 # ── SECURITY HEADERS ──────────────────────────────────────────
 [[headers]]
   for = "/*"

@@ -511,6 +511,7 @@
   box-shadow: 0 10px 22px -12px rgb(37 99 235 / 0.55);
   font-size: 13.5px;
   font-weight: 600;
+  text-align: center;                           /* two lines on very narrow phones */
   color: #FFFFFF;
   transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
 }
@@ -721,6 +722,11 @@
   .exp-motion .exp-item:not(.is-in) .exp-panel { --exp-x: 0px; --exp-y: 30px; }
 
   .exp-bridge { margin-left: calc(var(--exp-spine-x) - 17px + 0px); }
+}
+
+/* Very narrow phones: the badge wraps instead of sitting on the role title */
+@media (max-width: 360px) {
+  .exp-titles { flex-basis: 140px; }
 }
 
 /* ── 9. Reduced motion ─────────────────────────────────────── */
