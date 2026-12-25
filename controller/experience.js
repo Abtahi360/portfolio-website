@@ -11,6 +11,8 @@
                  read + a few inline-transform writes per frame)
      • States    upcoming / past / active from the lit path
      • Details   accessible disclosure for key contributions
+     • Letter    link to an appointment letter (PDF); the viewer that
+                 opens it is controller/letter-viewer.js
 
    prefers-reduced-motion: no reveal, no scroll-linked work. The path
    is fully lit and the newest role is emphasised by CSS alone.
@@ -31,6 +33,11 @@
     '<svg class="exp-toggle__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
     'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
     '<path d="M6 9l6 6 6-6"/></svg>';
+  var DOC =
+    '<svg class="exp-letter__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+    '<path d="M14 2.5H6.5a2 2 0 00-2 2v15a2 2 0 002 2h11a2 2 0 002-2V8z"/><path d="M14 2.5V8h5.5"/>' +
+    '<path d="M8.5 13h7M8.5 17h4.5"/></svg>';
   var STAR =
     '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
     '<path fill="currentColor" d="M12 1.5c.7 5.6 4.9 9.8 10.5 10.5-5.6.7-9.8 4.9-10.5 10.5-.7-5.6-4.9-9.8-10.5-10.5C7.1 11.3 11.3 7.1 12 1.5z"/></svg>';
@@ -59,6 +66,15 @@
     return /^https?:\/\//i.test(url) ? url : "";
   }
 
+  /* Same rule as safeUrl, for documents: http(s) or a local path, ending .pdf. */
+  function safePdf(value) {
+    var url = String(value || "").trim();
+    if (!/\.pdf$/i.test(url)) return "";
+    if (/^https?:\/\//i.test(url)) return url;
+    if (/^(?:\.{0,2}\/)?[\w@%+.~\-\/ ]+\.pdf$/i.test(url)) return url;
+    return "";
+  }
+
   /* "[DEMO COMPANY A]" -> "CA"; "Acme Labs" -> "AL"; "Initech" -> "IN" */
   function monogram(exp) {
     var custom = String(exp.monogram || "").trim();
@@ -80,6 +96,35 @@
       : [];
   }
 
+  /* A real link to the PDF: it works without script and with modified clicks.
+     letter-viewer.js reads the data attributes. */
+  function letterLink(exp, logo) {
+    var letter = exp.letter && typeof exp.letter === "object" ? exp.letter : null;
+    var pdf = letter ? safePdf(letter.pdf) : "";
+    if (!pdf) return "";
+    var label = String(letter.label || "View appointment letter");
+    var data = {
+      pdf: pdf,
+      preview: safeUrl(letter.preview),
+      title: letter.title || "Appointment letter",
+      date: letter.date,
+      company: exp.company,
+      role: exp.role,
+      logo: logo,
+      width: parseInt(letter.width, 10) || "",
+      height: parseInt(letter.height, 10) || "",
+      alt: letter.alt
+    };
+    var attrs = Object.keys(data).map(function (key) {
+      return " data-letter-" + key + '="' + esc(data[key]) + '"';
+    }).join("");
+    return (
+      '<a class="exp-letter" href="' + esc(pdf) + '" target="_blank" rel="noopener" aria-haspopup="dialog" ' +
+      'aria-label="' + esc(label + (exp.company ? ", " + exp.company : "")) + '"' + attrs + ">" +
+      DOC + "<span>" + esc(label) + "</span></a>"
+    );
+  }
+
   function renderItem(exp, i) {
     var current = exp.current === true;
     var headId = "exp-heading-" + i;
@@ -97,10 +142,14 @@
       ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(exp.company) + "</a>"
       : esc(exp.company);
 
-    var details = contribs.length
+    var toggle = contribs.length
       ? '<button type="button" class="exp-toggle" aria-expanded="false" aria-controls="' + detailsId + '">' +
-        '<span class="exp-toggle__label">Key contributions</span>' + CHEVRON + "</button>" +
-        '<div class="exp-details" id="' + detailsId + '"><div class="exp-details__inner"><ul class="exp-contrib">' +
+        '<span class="exp-toggle__label">Key contributions</span>' + CHEVRON + "</button>"
+      : "";
+    var letter = letterLink(exp, logo);
+    var actions = toggle || letter ? '<div class="exp-actions">' + toggle + letter + "</div>" : "";
+    var details = contribs.length
+      ? '<div class="exp-details" id="' + detailsId + '"><div class="exp-details__inner"><ul class="exp-contrib">' +
         contribs.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") +
         "</ul></div></div>"
       : "";
@@ -125,7 +174,7 @@
       (techs.length
         ? '<ul class="exp-tags" aria-label="Technologies">' + techs.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>"
         : "") +
-      details +
+      actions + details +
       "</div></div></article></li>"
     );
   }
@@ -287,6 +336,8 @@
     if (!btn || !host.contains(btn)) return;
     var open = btn.getAttribute("aria-expanded") === "true";
     btn.setAttribute("aria-expanded", String(!open));
+    var panel = document.getElementById(btn.getAttribute("aria-controls"));
+    if (panel) panel.classList.toggle("is-open", !open);
     var label = btn.querySelector(".exp-toggle__label");
     if (label) label.textContent = open ? "Key contributions" : "Hide contributions";
   });
