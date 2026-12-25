@@ -466,14 +466,21 @@
   color: var(--exp-ink);
 }
 
-/* ── 6. Disclosure ─────────────────────────────────────────── */
+/* ── 6. Disclosure + letter button ─────────────────────────── */
+.exp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
 .exp-toggle {
   align-self: flex-start;
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  margin-top: 14px;
+  margin-top: 0;
   padding: 0 14px;
   border: 1px solid var(--exp-edge);
   border-radius: 8px;
@@ -490,7 +497,41 @@
 .exp-toggle__icon { transition: transform 0.45s var(--exp-ease); }
 .exp-toggle[aria-expanded="true"] .exp-toggle__icon { transform: rotate(180deg); }
 
+/* The appointment letter: same geometry as the toggle, filled */
+.exp-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #1E40AF;
+  border-radius: 8px;
+  background: linear-gradient(120deg, #1E3A8A, #2563EB) border-box;
+  box-shadow: 0 10px 22px -12px rgb(37 99 235 / 0.55);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: center;                           /* two lines on very narrow phones */
+  color: #FFFFFF;
+  transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+}
+
+[data-theme="dark"] .exp-letter {
+  border-color: #4F5BEA;
+  background: linear-gradient(120deg, #2563EB, #4F46E5) border-box;
+}
+
+.exp-letter__icon { flex: none; transition: transform 0.25s var(--exp-ease); }
+
+.exp-letter:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 26px -12px rgb(8 145 178 / 0.75), 0 0 0 3px rgb(34 211 238 / 0.16);
+}
+.exp-letter:hover .exp-letter__icon { transform: translateY(-1.5px); }
+.exp-letter:active { transform: translateY(0); }
+
 .exp-toggle:focus-visible,
+.exp-letter:focus-visible,
 .exp-bridge:focus-visible,
 .exp-company a:focus-visible {
   outline: 2px solid var(--exp-focus);
@@ -511,8 +552,8 @@
   transition: visibility 0s linear 0.55s;
 }
 
-.exp-toggle[aria-expanded="true"] + .exp-details { grid-template-rows: 1fr; }
-.exp-toggle[aria-expanded="true"] + .exp-details .exp-details__inner { visibility: visible; transition-delay: 0s; }
+.exp-details.is-open { grid-template-rows: 1fr; }
+.exp-details.is-open .exp-details__inner { visibility: visible; transition-delay: 0s; }
 
 .exp-contrib {
   list-style: none;
@@ -672,6 +713,8 @@
   .exp-role { font-size: 19px; }
   .exp-summary { font-size: 15px; }
   .exp-contrib li { font-size: 14.5px; }
+  .exp-actions > .exp-toggle,
+  .exp-actions > .exp-letter { flex: 1 1 auto; justify-content: center; }
 
   .exp-stack { --exp-d1x: 5px; --exp-d1y: 7px; --exp-d1z: -14px; --exp-d2x: 10px; --exp-d2y: 14px; --exp-d2z: -28px; }
   .exp-item[data-state="active"] .exp-stack { --exp-lift: -3px; --exp-d1x: 7px; --exp-d1y: 9px; --exp-d1z: -20px; --exp-d2x: 14px; --exp-d2y: 18px; --exp-d2z: -40px; }
@@ -679,6 +722,11 @@
   .exp-motion .exp-item:not(.is-in) .exp-panel { --exp-x: 0px; --exp-y: 30px; }
 
   .exp-bridge { margin-left: calc(var(--exp-spine-x) - 17px + 0px); }
+}
+
+/* Very narrow phones: the badge wraps instead of sitting on the role title */
+@media (max-width: 360px) {
+  .exp-titles { flex-basis: 140px; }
 }
 
 /* ── 9. Reduced motion ─────────────────────────────────────── */
@@ -695,6 +743,8 @@
   .exp-rail,
   .exp-bridge { transform: none !important; opacity: 1 !important; }
   .exp-item .exp-node { opacity: 1 !important; transform: none !important; }
+  #experience .exp-letter:hover,
+  #experience .exp-letter:hover .exp-letter__icon { transform: none; }
 
   .exp-item .exp-stack::before,
   .exp-item .exp-stack::after { opacity: 0.8 !important; transform: perspective(1400px) translate3d(var(--exp-d1x), var(--exp-d1y), var(--exp-d1z)) !important; }

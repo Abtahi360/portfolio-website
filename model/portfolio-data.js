@@ -18,6 +18,10 @@ const portfolioData = {
        companyUrl    optional https:// link (opens in a new tab)
        logo          optional image path/URL; replaces the monogram tile
        monogram      optional 1-3 letters; otherwise derived from the company name
+       letter        optional appointment letter; adds a button that opens it in a viewer
+                     (controller/letter-viewer.js). Fields: label, title, date, pdf (the
+                     button is only shown for an http(s) or local path ending .pdf),
+                     preview (image of the page), width, height (of that image), alt
      ─────────────────────────────────────────────────────────────────────── */
   experience: [
     {
@@ -67,7 +71,17 @@ const portfolioData = {
         "Scientific Research"
       ],
       companyUrl: "https://ideaxlab.org/",
-      logo: "view/assets/Images/IdeaXLab_Logo-160.webp"
+      logo: "view/assets/Images/IdeaXLab_Logo-160.webp",
+      letter: {
+        label: "View appointment letter",
+        title: "Appointment letter",
+        date: "3 October 2026",
+        pdf: "view/assets/documents/IdeaXLab-Appointment-Letter.pdf",
+        preview: "view/assets/Images/IdeaXLab-Appointment-Letter.webp",
+        width: 1600,
+        height: 2070,
+        alt: "Appointment letter on IdeaXLab letterhead, dated 3 October 2026, confirming Abtahi Islam as Research Assistant, signed by Md. Owafeeuzzaman Patwary, Chief Executive Officer."
+      }
     },
     // {
     //   id: "exp-01",
@@ -608,6 +622,16 @@ const portfolioData = {
       category: "Publication",
       note: "Manuscript informatics-4632825, “Federated Learning for Cancer Diagnosis in Low-Resource Settings: Evidence, Barriers and Clinical Translation”, accepted 23 November 2026.",
       image: "view/assets/Images/Acceptance-Certificate-informatics-4632825.pdf",
+      premium: true
+    },
+    {
+      id: "cert-aspire-leaders-program-2026",
+
+      title: "Aspire Leaders Program 2026",
+      meta: "Aspire Institute - December 2026",
+      skills: "Leadership Development, Critical Thinking, Communication, Self-Confidence, Social Impact.",
+      note: "Completed all modules of the program: 40 hours of coursework.",
+      image: "view/assets/Images/Aspire-Leaders-Program-2026-Certificate.pdf",
       premium: true
     },
     {

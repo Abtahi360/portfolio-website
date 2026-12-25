@@ -80,6 +80,10 @@
     var span = s.from && s.to ? (s.from === s.to ? String(s.to) : s.from + "\u2013" + s.to) : "";
     var hub = document.createElement("div");
     hub.className = "cs-hub";
+    /* Cards left over in the last row (4 and 3 columns): the stylesheet
+       sizes the hub by it, so the wall stays a full rectangle. */
+    hub.setAttribute("data-fill4", String(s.total % 4));
+    hub.setAttribute("data-fill3", String(s.total % 3));
     hub.innerHTML =
       '<div class="cs-hub-head"><span class="cs-hub-tag">ARCHIVE</span>' +
       (span ? '<span class="cs-hub-span">' + span + "</span>" : "") + "</div>" +
