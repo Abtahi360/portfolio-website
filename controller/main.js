@@ -394,11 +394,17 @@
     });
   }
 
+  /* Held back until after the page has loaded (controller/late-media.js);
+     without it the address is set straight away. */
+  function imageSrc(url) {
+    return window.LateMedia ? window.LateMedia.attr(url) : 'src="' + eduEsc(url) + '"';
+  }
+
   function projectShot(item, role) {
     var isBack = role === "back";
     return (
       '<figure class="xp-shot xp-shot--' + role + '"' + (isBack ? ' aria-hidden="true"' : "") + ">" +
-      '<img src="' + eduEsc(driveImage(item.src, 720)) + '"' +
+      "<img " + imageSrc(driveImage(item.src, 720)) +
       (driveImage(item.src, 720) !== item.src ? ' data-local-src="' + eduEsc(item.src) + '" referrerpolicy="no-referrer"' : "") +
       ' alt="' + (isBack ? "" : eduEsc(item.alt)) + '"' +
       ' width="' + PROJECT_IMG_W + '" height="' + PROJECT_IMG_H + '"' +
@@ -839,6 +845,8 @@
   var themeToggle = document.getElementById("theme-toggle");
   if (themeToggle) {
     themeToggle.addEventListener("click", function () {
+      /* controller/theme-transition.js draws the switch; without it, switch at once */
+      if (window.ThemeTransition) { window.ThemeTransition.toggle(themeToggle); return; }
       var isDark = document.documentElement.getAttribute("data-theme") === "dark";
       var next = isDark ? "light" : "dark";
       document.documentElement.setAttribute("data-theme", next);

@@ -68,6 +68,11 @@ describe("scheduler", () => {
     });
   });
   test("it does not fall asleep while someone is active", () => { expect(hour(5, 2).some((l) => l[0] === "sleepy")).toBe(false); });
+  test("the encore is only for a double click: the scheduler never picks it", () => {
+    expect(G.ACT).toHaveProperty("encore");
+    expect(G.PLAN).not.toHaveProperty("encore");
+    [7, 99, 12345].forEach((seed) => expect(hour(seed, 999).some((l) => l[0] === "encore")).toBe(false));
+  });
 });
 
 describe("the way home after a drop", () => {
@@ -96,5 +101,62 @@ describe("the way home after a drop", () => {
       expect(G.READING).toHaveProperty(key);
       if (!["scan", "py"].includes(key)) expect([k, key, Math.abs(v) < 1e-6]).toEqual([k, key, true]);
     })));
+  });
+});
+
+describe("the throw", () => {
+  const size = 74, box = { l: 33, t: 135, r: 1407, b: 892 };
+  /* a pointer moving at (vx, vy) px/s, one sample every 16 ms, the last one at time end */
+  const swipe = (vx, vy, end = 96) => Array.from({ length: end / 16 + 1 }, (_, i) => ({ x: 200 + vx * i * 0.016, y: 500 + vy * i * 0.016, t: i * 16 }));
+  const flyIt = (f) => { const pts = []; for (let i = 0; i * (1 / 60) < f.dur; i++) pts.push(G.throwPoint(f, i / 60)); pts.push(G.throwPoint(f, f.dur)); return pts; };
+  const reach = (f) => Math.hypot(f.dx, f.dy);
+
+  test("fling reads the speed of the last tenth of a second", () => {
+    const fast = G.fling(swipe(2000, -1000), 96);
+    expect(fast.vx).toBeCloseTo(2000, 0); expect(fast.vy).toBeCloseTo(-1000, 0);
+    const slow = G.fling(swipe(120, -90), 96);
+    expect(Math.hypot(slow.vx, slow.vy)).toBeCloseTo(150, 0);
+  });
+  test("fling: a pause before letting go, or a single sample, is no throw", () => {
+    expect(G.fling(swipe(2000, 0), 400)).toEqual({ vx: 0, vy: 0 });
+    const held = G.fling(swipe(2000, 0), 96 + 80);
+    expect(held.vx).toBeLessThan(500);
+    expect(G.fling([{ x: 1, y: 1, t: 10 }], 12)).toEqual({ vx: 0, vy: 0 });
+    expect(G.fling([], 12)).toEqual({ vx: 0, vy: 0 });
+  });
+  test("slow is not a throw; faster goes further, never past the cap", () => {
+    expect(G.planThrow(700, 500, 200, -200, size, box)).toBeNull();
+    let last = 0;
+    [400, 800, 1600, 3200, 6400, 40000].forEach((v) => {
+      const f = G.planThrow(700, 500, 0, -v, size, box);
+      expect(reach(f)).toBeGreaterThan(last); expect(reach(f)).toBeLessThanOrEqual(320);
+      expect(f.dur).toBeGreaterThanOrEqual(0.5); expect(f.dur).toBeLessThanOrEqual(0.95);
+      last = reach(f);
+    });
+  });
+  test.each([[700, 500, 2500, 0], [700, 500, -900, 0], [700, 500, 0, -3000], [700, 500, 1200, 1800], [1380, 400, 4000, -200], [60, 160, -3000, -3000], [700, 880, 0, 2400], [10, 40, -800, -800]])("from %i,%i at %i,%i px/s: starts in the hand, stays inside, never jumps, ends almost still", (x0, y0, vx, vy) => {
+    const f = G.planThrow(x0, y0, vx, vy, size, box), pts = flyIt(f), top = f.n * reach(f) / f.dur / 60;
+    expect(pts[0].x).toBeCloseTo(x0, 6); expect(pts[0].y).toBeCloseTo(y0, 6);
+    expect(Math.sign(f.dx)).toBe(Math.sign(vx)); expect(Math.sign(f.dy)).toBe(Math.sign(vy));
+    pts.forEach((p) => {
+      expect(p.x).toBeGreaterThanOrEqual(Math.min(box.l, x0)); expect(p.x).toBeLessThanOrEqual(Math.max(box.r, x0));
+      expect(p.y).toBeGreaterThanOrEqual(Math.min(box.t, y0)); expect(p.y).toBeLessThanOrEqual(Math.max(box.b, y0));
+    });
+    pts.slice(1).forEach((p, i) => expect(Math.hypot(p.x - pts[i].x, p.y - pts[i].y)).toBeLessThanOrEqual(top + 0.01));
+    const n = pts.length;
+    expect(Math.hypot(pts[n - 1].x - pts[n - 2].x, pts[n - 1].y - pts[n - 2].y)).toBeLessThan(1);
+    expect(pts[n - 1].q).toBe(1);
+  });
+  test("it says which wall it met", () => {
+    const f = G.planThrow(1380, 500, 3000, 0, size, box);
+    expect(flyIt(f).some((p) => p.hit === "r")).toBe(true);
+  });
+  test.each([[900, 0], [-3000, -500], [0, 2000]])("its pose uses real keys and is all gone at the end (%i,%i)", (vx, vy) => {
+    const f = G.planThrow(700, 500, vx, vy, size, box);
+    Object.entries(G.throwPose(f, G.throwPoint(f, f.dur))).forEach(([key, v]) => {
+      expect(G.READING).toHaveProperty(key);
+      expect([key, Math.abs(v) < 1e-9]).toEqual([key, true]);
+    });
+    Object.keys(G.throwPose(f, G.throwPoint(f, f.dur / 3))).forEach((key) => expect(G.READING).toHaveProperty(key));
   });
 });

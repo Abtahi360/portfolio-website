@@ -114,7 +114,7 @@ It is written by hand in HTML, CSS and vanilla JavaScript. There is no framework
     </td>
     <td>
       <b>The reading ghost</b><br>
-      Stop scrolling and a small ghost flies in, settles on a card and reads its book. You can drag it around. To switch it off, press <kbd>Tab</kbd> until the "Hide the reading ghost" button appears.
+      Stop scrolling and a small ghost flies in, settles on a card and reads its book. You can drag it around, throw it, or double-click it for a small encore. To switch it off, press <kbd>Tab</kbd> until the "Hide the reading ghost" button appears.
     </td>
   </tr>
 </table>

@@ -136,7 +136,8 @@
     var index = (i + 1 < 10 ? "0" : "") + (i + 1);
 
     var identity = logo
-      ? '<img src="' + esc(logo) + '" alt="" loading="lazy" decoding="async">'
+      /* held back until after the page has loaded (controller/late-media.js) */
+      ? "<img " + (window.LateMedia ? window.LateMedia.attr(logo) : 'src="' + esc(logo) + '"') + ' alt="" loading="lazy" decoding="async">'
       : esc(monogram(exp));
     var company = url
       ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(exp.company) + "</a>"
