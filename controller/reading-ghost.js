@@ -1,7 +1,8 @@
 /* ── Reading ghost ────────────────────────────────────────────
    A small ghost that reads on the edge of a card. It flies in when
-   scrolling stops, leaves when scrolling starts, can be dragged, and
-   now and then does something other than read.
+   scrolling stops, leaves when scrolling starts, can be dragged or
+   thrown, and now and then does something other than read. A double
+   click or tap asks it for a small encore.
 
    How it is put together
      geometry   the book is a small 3D model projected to SVG. A turning
@@ -15,7 +16,9 @@
      brain      picks the next activity: intervals, cooldowns, weights.
      travel     flight, seats, scroll and drag. Dropped below its seat it
                 rises home on a stream of light; dropped above, it opens
-                the book like a parachute and sways down.
+                the book like a parachute and sways down. Let go while
+                moving fast, it first sails on a little, bouncing softly
+                off the edges, and then makes its own way home.
 
    Optional: window.READING_GHOST_CONFIG = { perches, floor, sizes }
    For trying things out: ReadingGhost.play("dev")
@@ -118,7 +121,8 @@
     gly: 0, glr: 0, mouth: 0,                              /* glasses, mouth */
     bx: 50, by: 82.5, tilt: TILT, brot: 0, bscale: 1, fold: 0,
     lw: 0, lx: 25, ly: 80, rw: 0, rx: 75, ry: 80,          /* hands: weight away from the book */
-    lens: 0
+    lens: 0,
+    yaw: 0, happy: 0, cap: 0                               /* turning on the spot, smiling eyes, the tassel */
   };
   const FLYING = { morph: 1, mouth: 1, py: -1.9, scan: -1, by: -3, bscale: -0.12, fold: 0.42 };
 
@@ -150,6 +154,55 @@
     }
     const up = smooth(0.05, 0.95, w.h), c = up * (1 - smooth(0.84, 1, w.q)), end = 1 - smooth(0.9, 1, w.q);
     return { morph: end * smooth(0, 0.6, w.h), tilt: 1.95 * c, by: -72 * c, bscale: 0.3 * c, fold: 0.3 * c, rot: -w.swing * 11, brot: w.swing * 0.05, py: 1.5 * up, px: look * 2 * up * end - w.swing * 1.2, scan: -1, fy: 1.2 * c, mouth: 0.5 * c, eye: 0.06 * c, sy: 0.03 * c };
+  }
+
+  /* ═══ Thrown ════════════════════════════════════════════════
+     fling       the pointer's speed as it let go, from its last 0.1 s.
+                 Timed up to the release, so a pause first counts as slow.
+     planThrow   a short sail: quick off the hand, easing to a stop. The
+                 distance grows with the speed but never passes 320 px.
+     t is seconds since the throw; box is where the ghost's feet may go. */
+  function fling(samples, now) {
+    const i = samples.findIndex((s) => now - s.t <= 100);
+    if (i < 0 || samples.length - i < 2) return { vx: 0, vy: 0 };
+    const a = samples[i], b = samples[samples.length - 1], dt = max(16, now - a.t);
+    return { vx: (b.x - a.x) / dt * 1000, vy: (b.y - a.y) / dt * 1000 };
+  }
+  function planThrow(x0, y0, vx, vy, size, box) {
+    const speed = hypot(vx, vy);
+    if (speed < 350) return null;
+    const most = clamp(min(box.r - box.l, box.b - box.t) * 0.45, 120, 320), reach = most * (1 - Math.exp(-speed * 0.22 / most));
+    const dur = clamp(0.45 + reach / 700, 0.5, 0.95), n = clamp(speed * dur / reach, 2, 5);   /* n: it leaves at about the hand's speed */
+    return {
+      kind: "throw", x: x0, y: y0, dx: vx / speed * reach, dy: vy / speed * reach, dur, n,
+      power: smooth(350, 2600, speed), way: vx < 0 ? -1 : 1, spin: speed > 1300,
+      box: { l: min(box.l, x0), t: min(box.t, y0), r: max(box.r, x0), b: max(box.b, y0) }
+    };
+  }
+  /* where it is t seconds on; a wall gives back part of the way, softly */
+  function throwPoint(f, t) {
+    const q = clamp(t / f.dur, 0, 1), p = 1 - Math.pow(1 - q, f.n), b = f.box;
+    let hit = "";
+    const fold = (v, lo, hi, a, z) => {
+      if (v < lo) { hit += a; v = lo + (lo - v) * 0.45; } else if (v > hi) { hit += z; v = hi - (v - hi) * 0.45; }
+      return clamp(v, lo, hi);
+    };
+    return { q, x: fold(f.x + f.dx * p, b.l, b.r, "l", "r"), y: fold(f.y + f.dy * p, b.t, b.b, "t", "b"), hit };
+  }
+  /* amounts added to the reading pose while it sails; all gone by the end */
+  function throwPose(f, w) {
+    const go = 1 - smooth(0.55, 1, w.q), k = f.power * go, far = hypot(f.dx, f.dy) || 1, ux = f.dx / far, uy = f.dy / far;
+    const th = f.spin && w.q < 0.8 ? f.way * PI * 2 * smoother(w.q / 0.8) : 0;          /* one full turn: 360° is 0 again */
+    const hand = (key, to) => (to - READING[key]) * go;
+    return {
+      morph: go, scan: -go, eye: 0.22 * go, mouth: 0.9 * go,
+      sx: k * (0.08 * abs(ux) - 0.05 * abs(uy)), sy: k * (0.1 * abs(uy) - 0.05 * abs(ux)),
+      px: ux * 2.6 * go, py: (uy * 2.6 - READING.py) * go,
+      gly: -2.5 * k * Math.sign(f.dy), fold: 0.55 * go, by: -4 * go, bscale: -0.1 * go,          /* glasses lag, book hugged */
+      lw: go, lx: hand("lx", 14), ly: hand("ly", 46), rw: go, rx: hand("rx", 86), ry: hand("ry", 46),
+      /* the drawing turns about (50,80); gx and gy keep the middle of the body where it was */
+      rot: f.spin ? th * 180 / PI : f.way * 14 * k, gx: -22 * sin(th), gy: -22 + 22 * cos(th)
+    };
   }
 
   const SNIPPETS = [
@@ -339,6 +392,55 @@
         const wave = smooth(2.9, 3.1, t) * (1 - smooth(3.6, 4, t)) * sin(t * 15) * 2;
         p.lx = 15; p.ly = 47 + wave; p.rx = 85; p.ry = 47 - wave;
       }
+    },
+
+    /* Only on a double click or tap (see tap()): the scheduler never picks it.
+       The book is tossed up and lands as a mortarboard, a pirouette, "Ta-da!",
+       a bow with the cap held out, and back to the page. */
+    encore: {
+      label: "Encore", dur: 5.4,
+      setup: (g) => { const way = g.roomSide(); g.tassel = -way; return { way }; },
+      keys: {
+        scan: [[0, 0], [0.2, -1], [4.9, -1], [5.35, 0]],
+        py: [[0, 0], [0.22, -5], [0.42, -3], [0.75, -5.5], [1.15, -4], [1.45, -1.9], [4.7, -1.9], [5.2, 0]],
+        eye: [[0, 0], [0.22, 0.22], [1, 0.15], [1.35, 0]],
+        mouth: [[0.2, 0], [0.45, 0.6], [1.05, 0.5], [1.25, 0], [2.55, 0], [2.7, 1.1], [3.3, 0.9], [3.65, 0.3], [4.4, 0.3], [4.8, 0]],
+        happy: [[2.55, 0], [2.68, 1], [4.6, 1], [4.85, 0]],
+        sy: [[0, 0], [0.25, -0.1], [0.45, 0.07], [0.75, 0], [1.15, 0.02], [1.3, -0.15], [1.48, 0.05], [1.65, 0], [2.5, 0], [2.62, -0.09], [2.8, 0.03], [2.95, 0]],
+        gly: [[1.18, 0], [1.3, 3.4], [1.46, -1.2], [1.62, 0]],
+        gy: [[0, 0], [0.25, 1.5], [0.45, -2], [0.7, 0], [1.45, 0], [1.9, -8], [2.25, -8], [2.6, 0]],
+        morph: [[1.45, 0], [1.75, 1], [2.3, 1], [2.6, 0]],
+        by: [[0.28, 0], [0.38, 1.5], [0.78, -88.5], [1.2, -63.5], [3.3, -63.5], [3.7, -16.5], [4.25, -16.5], [4.85, 0]],
+        tilt: [[0.45, 0], [1.2, 2.66], [4.2, 2.66], [4.8, 0]],
+        bscale: [[0.6, 0], [1.2, -0.03], [4.4, -0.03], [4.9, 0]],
+        fold: [[0.35, 0], [0.7, 0.45], [1.2, 0.02], [4.2, 0.02], [4.5, 0.6], [5, 0]],
+        cap: [[1.05, 0], [1.3, 1], [4.2, 1], [4.65, 0]],
+        lw: [[0.28, 0], [0.45, 1], [1.05, 1], [1.35, 0], [2.45, 0], [2.7, 1], [4.45, 1], [4.85, 0]],
+        rw: [[0.28, 0], [0.45, 1], [1.05, 1], [1.35, 0], [2.45, 0], [2.7, 1], [4.45, 1], [4.85, 0]],
+        lx: [[0.28, 0], [0.5, -3], [2.4, -3], [2.7, -10], [4.5, -10], [5, 0]], ly: [[0.28, 0], [0.5, -34], [2.4, -34], [2.7, -33], [4.5, -33], [5, 0]],
+        rx: [[0.28, 0], [0.5, 3], [2.4, 3], [2.7, 10], [4.5, 10], [5, 0]], ry: [[0.28, 0], [0.5, -34], [2.4, -34], [2.7, -33], [4.5, -33], [5, 0]]
+      },
+      on: [
+        [1.2, (g) => g.spark(...g.at(50, 22), 6)],
+        [1.5, (g) => g.ring(...g.at(50, 93), 0.9 * g.size, 800)],
+        ...[1.6, 1.8, 2, 2.2, 2.4].map((s) => [s, (g) => g.spark(...g.at(rand(22, 78), 96), 2)]),
+        [2.62, (g, a) => { g.bubble("Ta-da!", 1.1, a.way); g.confetti(); }],
+        [4.9, (g) => g.glint()]
+      ],
+      live(g, t, p, a) {
+        /* the tossed book turns over once, and the ghost once on the spot (360° is 0 again) */
+        const toss = smoother(clamp((t - 0.4) / 0.75, 0, 1)), spin = smoother(clamp((t - 1.5) / 1, 0, 1));
+        if (toss < 1) p.brot += a.way * PI * 2 * toss;
+        if (spin < 1) p.yaw += a.way * PI * 2 * spin;
+        /* the bow: off comes the cap, held out to one side, the other hand on the heart */
+        const bow = smooth(3.2, 3.65, t) * (1 - smooth(4.2, 4.7, t)), s = a.way > 0 ? "r" : "l", o = a.way > 0 ? "l" : "r";
+        p[s + "w"] *= 1 - smooth(3.05, 3.3, t);
+        p.bx += a.way * 33 * bow; p.brot -= a.way * 0.25 * bow;
+        p.rot += a.way * 7 * bow; p.sy -= 0.1 * bow; p.fy += 3.5 * bow;
+        p[o + "x"] = lerp(p[o + "x"], 50 - a.way * 6, bow); p[o + "y"] = lerp(p[o + "y"], 70, bow);
+        /* while it is worn, the cap rides the head as the body stretches */
+        p.by -= 73 * (p.sy - 1) * smooth(1.1, 1.2, t) * (1 - smooth(3.2, 3.4, t));
+      }
     }
   };
 
@@ -386,12 +488,13 @@
   }
 
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { makeBrain, sheetCurve, projector, REST, restZ, PAGE_W, PAGE_H, SEG, TILT, PLAN, ACT, READING, track, pageOf, planReturn, returnPoint, returnPose };
+    module.exports = { makeBrain, sheetCurve, projector, REST, restZ, PAGE_W, PAGE_H, SEG, TILT, PLAN, ACT, READING, track, pageOf, planReturn, returnPoint, returnPose, fling, planThrow, throwPoint, throwPose };
     return;
   }
 
   /* ═══ Drawing ════════════════════════════════════════════════ */
   const NS = "http://www.w3.org/2000/svg";
+  const FACE_SWING = 16;                                 /* how far the face slides as it turns: it stays inside the body */
   const OUT = 'stroke="var(--rg-line)"', FILL = 'fill="var(--rg-body)"';
   const BULB = '<svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 1 4 12.7V18H8v-2.3A7 7 0 0 1 12 3z" fill="#fde047" stroke="#1e1b4b" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 21h6" stroke="#1e1b4b" stroke-width="2" stroke-linecap="round"/></svg>';
   const BUG = '<svg viewBox="0 0 24 24"><path d="M5 8l3 2M4 13h4M5 19l3-3M19 8l-3 2M20 13h-4M19 19l-3-3M9 5L7.5 2.5M15 5l1.5-2.5" stroke="#7f1d1d" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="12" cy="14" rx="5.5" ry="7" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.6"/><path d="M8 8.5a4 4 0 0 1 8 0z" fill="#7f1d1d"/><path d="M12 9v11.5" stroke="#7f1d1d" stroke-width="1.3"/><circle cx="9.7" cy="13" r="1.2" fill="#7f1d1d"/><circle cx="14.3" cy="16" r="1.2" fill="#7f1d1d"/></svg>';
@@ -423,11 +526,12 @@
       <g data-e="body"><path data-e="shape" ${FILL} ${OUT} stroke-width="2.6"/>
         <g data-e="face"><ellipse cx="30" cy="60" rx="4.5" ry="2.8" fill="#fbb6ce"/><ellipse cx="70" cy="60" rx="4.5" ry="2.8" fill="#fbb6ce"/>
           <g data-e="glow" fill="#fef08a"><circle cx="39" cy="47" r="9"/><circle cx="61" cy="47" r="9"/></g>
-          ${eye("eyeL", 39)}${eye("eyeR", 61)}<path data-e="shut" d="M35 47q4 4 8 0M57 47q4 4 8 0" fill="none" stroke="#1e1b4b" stroke-width="2.2" stroke-linecap="round"/>
+          ${eye("eyeL", 39)}${eye("eyeR", 61)}<path data-e="shut" d="M35 47q4 4 8 0M57 47q4 4 8 0" fill="none" stroke="#1e1b4b" stroke-width="2.2" stroke-linecap="round"/><path data-e="smiling" d="M34.5 49q4.5-6.5 9 0M56.5 49q4.5-6.5 9 0" fill="none" stroke="#1e1b4b" stroke-width="2.4" stroke-linecap="round" opacity="0"/>
           <g data-e="glasses" fill="none" stroke="#1e1b4b" stroke-width="2.6"><circle cx="39" cy="47" r="10"/><circle cx="61" cy="47" r="10"/><path d="M49 46q1-1.5 2 0"/><path class="rg-glint" d="M35 52l6-10M57 52l6-10" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g>
           <path data-e="smile" d="M45 61q5 4 10 0" fill="none" stroke="#1e1b4b" stroke-width="2.4" stroke-linecap="round"/><path data-e="mouth" d="M46 61a4 5 0 0 0 8 0z" fill="#1e1b4b"/></g></g>
       <g data-e="book">${half("L")}${half("R")}${leaf("L")}${leaf("R")}<path data-e="shade2" fill="#1e3a8a"/><path data-e="shade1" fill="#1e3a8a"/>
         <g data-e="sheet">${Array.from({ length: SEG }, () => '<g><path stroke-width=".45" stroke-linejoin="round"/><path fill="none" stroke="#8390b5" stroke-width="1" stroke-linecap="round"/><path fill="none" stroke="#0891b2" stroke-width="1.1" stroke-linecap="round"/></g>').join("")}<path data-e="edge" fill="none" stroke="#8fa3d4" stroke-width=".6" stroke-linejoin="round"/></g></g>
+      <g data-e="tassel" display="none" fill="var(--rg-spark-c)" stroke="var(--rg-spark-c)" stroke-linecap="round" stroke-linejoin="round"><path data-e="cord" fill="none" stroke-width="1.6"/><path data-e="tuft" stroke-width="1"/><circle data-e="knob" r="2" stroke="none"/></g>
       <g data-e="lens"><path d="M5.5 6.5L11 13" stroke="var(--rg-tool)" stroke-width="5" stroke-linecap="round"/><path d="M5.5 6.5L11 13" stroke="#6366f1" stroke-width="2.4" stroke-linecap="round"/><circle r="8.2" fill="#f8fbff"/><g clip-path="url(#rg-lens-clip)"><path data-e="lensInk" fill="none" stroke="#64719c" stroke-width="1.9" stroke-linecap="round"/><path data-e="lensHot" fill="none" stroke="#0891b2" stroke-width="2.1" stroke-linecap="round"/></g><circle r="8.2" fill="#22d3ee" fill-opacity=".12" stroke="var(--rg-tool)" stroke-width="2.4"/><path d="M-5-2.5a5.6 5.6 0 0 1 4-3.2" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></g>
       ${arm("l")}${arm("r")}
     </g></g></g></svg>`;
@@ -462,7 +566,7 @@
 
   /* ═══ The ghost ══════════════════════════════════════════════ */
   const g = {
-    x: -300, y: 0, size: 100, lean: 0, vx: 0, page: 1, sheet: null, now: Object.assign({}, READING), pointer: { x: -1e4, y: -1e4, at: -1e4 }, look: 0, lx: 0, ly: 0,
+    x: -300, y: 0, size: 100, lean: 0, vx: 0, tassel: 1, page: 1, sheet: null, now: Object.assign({}, READING), pointer: { x: -1e4, y: -1e4, at: -1e4 }, look: 0, lx: 0, ly: 0,
 
     /* local drawing units → layer pixels */
     at(x, y) { const u = g.size / 100; return [g.x + (x - 50 + g.now.gx) * u, g.y + (y - 92 + g.now.gy) * u]; },
@@ -511,6 +615,18 @@
         g.fx("rg-spark " + pickOne(["", "rg-spark--b", "rg-spark--c"]), "", x - 3, y - 3, [{ transform: "scale(.2)", opacity: 1 }, { transform: `translate(${cos(a) * r * 0.7}px,${sin(a) * r * 0.7}px) scale(1.15) rotate(60deg)`, opacity: 1, offset: 0.45 }, { transform: `translate(${cos(a) * r}px,${sin(a) * r - 6}px) scale(.1) rotate(140deg)`, opacity: 0 }], rand(520, 900));
       }
     },
+    /* small paper notes and ribbons, up from the head and down again */
+    confetti() {
+      const u = g.size / 100, p = g.at(50, 16);
+      for (let i = 0; i < 12; i++) {
+        const x = (i % 2 ? 1 : -1) * rand(8, 56) * u, up = rand(14, 40) * u, r = rand(-220, 220);
+        g.fx("rg-confetti rg-confetti--" + "abcd"[i % 4] + (i % 3 ? "" : " rg-confetti--note"), "", p[0] - 2, p[1] - 4, [
+          { transform: "translate(0,0) rotate(0deg) scale(.4)", opacity: 0, easing: "ease-out" },
+          { transform: `translate(${x * 0.7}px,${-up}px) rotate(${r}deg) scale(1)`, opacity: 1, offset: 0.35, easing: "ease-in" },
+          { transform: `translate(${x}px,${rand(12, 40) * u}px) rotate(${r * 2.2}deg) scale(.9)`, opacity: 0 }
+        ], rand(1100, 1600), { easing: "linear" });
+      }
+    },
     zed(i) {
       const p = g.at(74 + i * 2, 24);
       g.fx("rg-z", "z", p[0], p[1] - 8, [{ transform: "scale(.5)", opacity: 0 }, { transform: "translate(5px,-9px) scale(.9)", opacity: 1, offset: 0.3 }, { transform: `translate(${10 + i * 2}px,-22px) scale(${1.15 + i * 0.12})`, opacity: 0 }], 2300);
@@ -557,14 +673,14 @@
     /* ── on the way home ── */
     ring(x, y, w, ms) { g.fx("rg-ring", "", x - w / 2, y - w * 0.14, [{ transform: "scale(.25)", opacity: 0 }, { transform: "scale(.55)", opacity: 0.95, offset: 0.2 }, { transform: "translateY(5px) scale(1)", opacity: 0 }], ms).style.width = w + "px"; },
     /* light streams from the hem: three ribbons through the last positions, thinning with age */
-    drawTrail(on) {
+    drawTrail(on, dim) {
       const u = g.size / 100, LIFE = 0.8, d = trail.dots;
       if (on) { const p = g.at(50, 90); d.unshift({ x: p[0], y: p[1], t: clock }); }
       while (d.length && clock - d[d.length - 1].t > LIFE) d.pop();
       if (d.length < 3) { if (trail.on) { trail.on = false; trail.wisps.forEach((w) => w.setAttribute("d", "")); d.length = 0; } return; }
       trail.on = true;
       const a = d[0], z = d[d.length - 1]; trail.fade.setAttribute("x1", a.x); trail.fade.setAttribute("y1", a.y); trail.fade.setAttribute("x2", z.x); trail.fade.setAttribute("y2", z.y + 0.1);
-      trail.box.style.opacity = clamp(1 - (clock - a.t) / LIFE * 1.6, 0, 1);
+      trail.box.style.opacity = clamp(1 - (clock - a.t) / LIFE * 1.6, 0, 1) * dim;
       trail.wisps.forEach((w, j) => {
         const L = [], Q = [];
         d.forEach((p, i) => {
@@ -649,10 +765,15 @@
     attr(E.root, "opacity", clamp(p.alpha, 0, 1).toFixed(3));
     attr(E.body, "transform", `translate(50 93) scale(${p.sx.toFixed(3)} ${p.sy.toFixed(3)}) translate(-50 -93)`);
     attr(E.shape, "d", bodyPath(clamp(p.morph, 0, 1), clock));
-    attr(E.face, "transform", `translate(${p.fx.toFixed(2)} ${p.fy.toFixed(2)}) rotate(${p.fr.toFixed(2)} 50 52)`);
+    /* yaw: turning on the spot, the face slides round and is gone while its back is to us */
+    const round = cos(p.yaw), happy = smooth(0.5, 1, p.happy);
+    show(E.face, round > 0.03);
+    attr(E.face, "transform", `translate(${p.fx.toFixed(2)} ${p.fy.toFixed(2)}) rotate(${p.fr.toFixed(2)} 50 52) translate(${(50 + FACE_SWING * sin(p.yaw)).toFixed(2)} 0) scale(${max(0, round).toFixed(3)} 1) translate(-50 0)`);
     const lid = clamp(p.lid, 0, 1), px = clamp(p.px, -4, 4), py = clamp(p.py, -3.6, 3.6);
     ["eyeL", "eyeR"].forEach((k, i) => attr(E[k], "transform", `translate(${((i ? 61 : 39) + px).toFixed(2)} ${(47 + py).toFixed(2)}) scale(${p.eye.toFixed(3)} ${(p.eye * (1 - 0.94 * lid)).toFixed(3)}) translate(${i ? -61 : -39} -47)`));
-    attr(E.shut, "opacity", smooth(0.86, 1, lid).toFixed(2)); attr(E.eyeL, "opacity", (1 - smooth(0.9, 1, lid)).toFixed(2)); attr(E.eyeR, "opacity", (1 - smooth(0.9, 1, lid)).toFixed(2));
+    const open = ((1 - smooth(0.9, 1, lid)) * (1 - happy)).toFixed(2);
+    attr(E.shut, "opacity", (smooth(0.86, 1, lid) * (1 - happy)).toFixed(2)); attr(E.eyeL, "opacity", open); attr(E.eyeR, "opacity", open);
+    attr(E.smiling, "opacity", happy.toFixed(2));
     attr(E.glow, "opacity", clamp(p.glow, 0, 1).toFixed(2));
     attr(E.glasses, "transform", `translate(0 ${p.gly.toFixed(2)}) rotate(${p.glr.toFixed(2)} 50 47)`);
     const m = max(0, p.mouth); attr(E.smile, "opacity", (1 - smooth(0.05, 0.3, m)).toFixed(2)); attr(E.mouth, "opacity", smooth(0.05, 0.25, m).toFixed(2));
@@ -669,6 +790,19 @@
       attr(E[n + "o"], "d", d); attr(E[n + "i"], "d", d); return [x, y];
     };
     hand("l", -1); const rh = hand("r", 1);
+
+    /* the tassel that makes the book a mortarboard: from the middle of the cover, over one edge */
+    const cap = clamp(p.cap, 0, 1); show(E.tassel, cap > 0.01);
+    const lines = (1 - cap).toFixed(2); attr(E.decoL, "opacity", lines); attr(E.decoR, "opacity", lines);   /* worn, the cover is a plain board */
+    if (cap > 0.01) {
+      const s = g.tassel, a = p.fold * 1.45 + 0.1, R = PAGE_W * 0.86, th = 2;
+      const top = P(0, PAGE_H / 2, -th), rim = P(s * (cos(a) * R + sin(a) * th), PAGE_H / 2, sin(a) * R - cos(a) * th);
+      const x = rim[0] + sin(clock * 3.2) * 1.5 - sin(p.yaw) * 5, y = rim[1] + 11 * cap;
+      attr(E.cord, "d", `M${fmt(top)}L${fmt(rim)}Q${rim[0].toFixed(2)} ${(rim[1] + 5 * cap).toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)}`);
+      attr(E.tuft, "d", `M${x.toFixed(2)} ${y.toFixed(2)}l-2.4 5.4h4.8z`);
+      attr(E.knob, "cx", top[0].toFixed(2)); attr(E.knob, "cy", top[1].toFixed(2));
+      attr(E.tassel, "opacity", cap.toFixed(2));
+    }
 
     const lens = clamp(p.lens, 0, 1); show(E.lens, lens > 0.01);
     if (lens > 0.01) {
@@ -687,6 +821,13 @@
     const p = Object.assign({}, READING), a = ACT[state];
     if (state === "fly") for (const k in FLYING) p[k] += FLYING[k];
     if ((state === "lift" || state === "drift") && flight && flight.now) { const add = returnPose(state, flight.now, clamp((flight.to()[0] - g.x) / 120, -1, 1)); for (const k in add) p[k] += add[k]; }
+    if (state === "throw" && flight && flight.now) {
+      const add = throwPose(flight, flight.now); for (const k in add) p[k] += add[k];
+      if (flight.bump) {                                 /* a soft squash against the edge it met */
+        const b = sin(PI * clamp((clock - flight.bump.at) / 0.24, 0, 1)), wall = flight.bump.wall === "l" || flight.bump.wall === "r";
+        p.sx += b * (wall ? -0.18 : 0.1); p.sy += b * (wall ? 0.1 : -0.18);
+      }
+    }
     if (a) {
       for (const k in a.keys || {}) p[k] += track(a.keys[k], t);
       if (a.live) a.live(g, t, p, args);
@@ -699,8 +840,10 @@
     return p;
   }
 
+  const wrap = (v, turn) => v - turn * Math.round(v / turn);
   function enter(name, o) {
-    const was = g.now, old = state;
+    const was = Object.assign({}, g.now), old = state;
+    was.rot = wrap(was.rot, 360); was.brot = wrap(was.brot, PI * 2); was.yaw = wrap(was.yaw, PI * 2);   /* a spin cut short never unwinds */
     if (g.sheet && !g.sheet.loose && name !== "turn") g.sheet.loose = true;      /* let go mid-turn: the page falls by itself */
     if (old !== name && ACT[old] && name !== "read") g.clearFx();
     state = name; t0 = clock; fired = 0;
@@ -709,7 +852,7 @@
     if (a) args.total = args.total || a.dur;
     const to = target(0);
     offset = {}; for (const k in to) offset[k] = was[k] - to[k];
-    offAt = clock; offFor = name === "fly" ? 0.35 : name === "read" && !ACT[old] ? 0.55 : 0.4;
+    offAt = clock; offFor = name === "throw" ? 0.18 : name === "fly" ? 0.35 : name === "read" && !ACT[old] ? 0.55 : 0.4;
     el.dataset.state = name;
   }
 
@@ -810,7 +953,7 @@
     el.classList.remove("is-sat", "is-landing"); enter("fly");
   }
   function stepFlight() {
-    if (flight.kind) { stepReturn(); return; }
+    if (flight.kind) { if (flight.kind === "throw") stepThrow(); else stepReturn(); return; }
     const f = flight, q = min(1, (clock - f.at) / f.dur), e = easeIO(q), w = 1 - e, T = f.to(), dx = T[0] - f.x;
     const x1 = f.x + dx * 0.15 + f.way * 46, y1 = f.y + (T[1] - f.y) * 0.55, x2 = T[0] - (dx > 0 ? 1 : -1) * min(60, abs(dx) * 0.3), y2 = T[1] - f.lift, c = 3 * w * w * e, d = 3 * w * e * e;
     g.x = w * w * w * f.x + c * x1 + d * x2 + e * e * e * T[0] + sin(q * PI * 3) * 22 * sin(q * PI);
@@ -841,6 +984,28 @@
       if (n.q > 0.35 && !f.more) { f.more = true; g.leaf(); }
     }
     if (n.q >= 1) { flight = null; g.x = T[0]; g.y = T[1]; g.puff(f.kind === "drift" ? 3 : 2); f.end(); }
+  }
+  /* thrown: it sails on, then makes its own way home */
+  function toss(plan) {
+    mode = "rise"; seat = null; el.hidden = false;
+    flight = Object.assign(plan, { at: clock, tick: 0, now: throwPoint(plan, 0) });
+    el.classList.remove("is-sat", "is-landing"); trail.dots.length = 0; enter("throw"); run();
+  }
+  function stepThrow() {
+    const f = flight, t = clock - f.at, n = f.now = throwPoint(f, t), u = g.size / 100;
+    g.x = n.x; g.y = n.y;
+    if (f.power > 0.25 && n.q < 0.5 && t > f.tick) {                                    /* sparks left behind it */
+      f.tick = t + 0.07;
+      const far = hypot(f.dx, f.dy), p = g.at(50, 58);
+      g.spark(p[0] - f.dx / far * 34 * u, p[1] - f.dy / far * 34 * u, 1);
+    }
+    if (f.spin && !f.notes && n.q > 0.12) { f.notes = true; g.leaf(); g.leaf(); }       /* two loose notes slip out */
+    if (n.hit && !f.bump) {
+      const wall = n.hit[0];
+      f.bump = { at: clock, wall };
+      g.spark(g.x + (wall === "r" ? 0.4 : wall === "l" ? -0.4 : 0) * g.size, g.y - (wall === "t" ? 0.78 : wall === "b" ? 0 : 0.42) * g.size, 5);
+    }
+    if (n.q >= 1) { flight = null; trail.dots.length = 0; comeBack(); }
   }
   function sit() {
     mode = "sit"; checkAt = clock; blocked = 0; calmAt = max(calmAt, clock - 12);
@@ -888,6 +1053,8 @@
     const u = g.size / 100, v = g.x - (place.x ?? g.x); place.x = g.x;
     g.vx += (v - g.vx) * 0.18; g.lean += ((state === "fly" || state === "lift" ? clamp(g.vx * 0.9, -12, 12) : 0) - g.lean) * 0.15;
     let hop = 0; if (joy) { const q = (clock - joy) / 0.62; if (q >= 1) joy = 0; else hop = sin(q * PI) * g.size * 0.26; }
+    const stay = hop ? `translateY(${hop.toFixed(1)}px)` : "";                          /* the grab area stays put, for a second tap */
+    if (E.hit.style.transform !== stay) E.hit.style.transform = stay;
     el.style.transform = `translate(${(g.x - 50 * u).toFixed(1)}px,${(g.y - 92 * u - hop).toFixed(1)}px) rotate(${g.lean.toFixed(1)}deg)`;
   }
 
@@ -905,7 +1072,9 @@
       else if (clock - checkAt > 1.5) { checkAt = clock; blocked = free(obstacles(), g.x, g.y - 3, g.size * 0.9) ? 0 : blocked + 1; if (blocked > 1) leave(); }   /* the page changed under it */
     }
     live(dt); place();
-    g.drawTrail(!!flight && flight.kind === "lift" && flight.now.h >= 0.7 && flight.now.q < 0.97);
+    const thrown = !!flight && flight.kind === "throw";
+    g.drawTrail(thrown ? flight.power > 0.3 && flight.now.q < 0.45 : !!flight && flight.kind === "lift" && flight.now.h >= 0.7 && flight.now.q < 0.97,
+      thrown ? 1 - smooth(0.5, 0.88, flight.now.q) : 1);                                 /* a throw's light is gone before it turns for home */
     if (mode === "away" && !flight) { el.hidden = true; park(max(0, 700 - (performance.now() - quietAt))); return; }
     run();
   }
@@ -929,20 +1098,42 @@
   });
 
   E.hit.addEventListener("touchstart", (e) => { if (!still && e.cancelable) e.preventDefault(); }, { passive: false });   /* a finger on the ghost drags it, not the page */
+  const sample = (e) => ({ x: e.clientX, y: e.clientY, t: e.timeStamp });
+  function grab() {
+    drag.far = true; home = seat || home; flight = null; mode = "drag"; seat = null; tapAt = null;
+    el.classList.remove("is-sat", "is-landing"); el.classList.add("is-drag"); enter("fly");
+  }
   E.hit.addEventListener("pointerdown", (e) => {
     if (e.button || still || mode === "away") return;
     e.preventDefault(); E.hit.setPointerCapture(e.pointerId);
-    drag = { x: e.clientX, y: e.clientY, dx: g.x - e.clientX, dy: g.y - e.clientY, far: false };
+    drag = { x: e.clientX, y: e.clientY, dx: g.x - e.clientX, dy: g.y - e.clientY, far: false, path: [sample(e)] };
+    if (flight && flight.kind === "throw") grab();                                      /* caught in mid-air */
   });
   E.hit.addEventListener("pointermove", (e) => {
     if (!drag) return;
-    if (!drag.far && hypot(e.clientX - drag.x, e.clientY - drag.y) > 5) { drag.far = true; home = seat || home; flight = null; mode = "drag"; seat = null; el.classList.remove("is-sat", "is-landing"); el.classList.add("is-drag"); enter("fly"); }
+    drag.path.push(sample(e)); if (drag.path.length > 12) drag.path.shift();
+    if (!drag.far && hypot(e.clientX - drag.x, e.clientY - drag.y) > 5) grab();
     if (drag.far) { g.x = e.clientX + drag.dx; g.y = e.clientY + drag.dy; }
   });
-  function drop() {
+  /* one tap: a little hop. A second one soon after, close by: the encore. */
+  let tapAt = null;
+  function tap(e) {
+    if (state === "encore") return;
+    const again = tapAt && e.timeStamp - tapAt.t < 450 && hypot(e.clientX - tapAt.x, e.clientY - tapAt.y) < 26;
+    tapAt = again ? null : { t: e.timeStamp, x: e.clientX, y: e.clientY };
+    if (!again) { if (!joy) joy = clock; return; }
+    const hop = joy ? sin(clamp((clock - joy) / 0.62, 0, 1) * PI) * g.size * 0.26 : 0;
+    joy = 0; g.commitSheet(); brain.mark("encore", clock); enter("encore");
+    offset.gy -= hop / (g.size / 100);                                                  /* down from the hop without a jump */
+  }
+  function drop(e) {
     if (!drag) return;
-    const far = drag.far; drag = null; el.classList.remove("is-drag"); quietAt = performance.now();
-    if (far) comeBack(); else if (mode === "sit" && !joy) joy = clock;
+    const { far, path } = drag, cancelled = e.type === "pointercancel";
+    drag = null; el.classList.remove("is-drag"); quietAt = performance.now();
+    if (!far) { if (!cancelled && mode === "sit") tap(e); return; }
+    const v = fling(path, e.timeStamp), s = g.size;
+    const plan = !cancelled && planThrow(g.x, g.y, v.vx, v.vy, s, { l: s * 0.45, t: cfg.top() + s * 0.85, r: innerWidth - s * 0.45, b: cfg.floor() - 8 });
+    if (plan) toss(plan); else comeBack();
   }
   E.hit.addEventListener("pointerup", drop);
   E.hit.addEventListener("pointercancel", drop);

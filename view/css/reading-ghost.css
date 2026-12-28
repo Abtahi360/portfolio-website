@@ -99,6 +99,13 @@
 .rg-leaf { width: 7px; height: 9px; border: 1px solid var(--rg-paper-line); border-radius: 1px; background: repeating-linear-gradient(var(--rg-paper) 0 1.5px, var(--rg-paper-line) 1.5px 2px); }
 .rg-puff { width: 8px; height: 8px; border-radius: 50%; background: var(--rg-puff); }
 
+/* The encore's confetti: ribbons in the spark colours and a few scraps of paper. */
+.rg-confetti { width: 3px; height: 8px; border-radius: 1px; background: var(--rg-spark-a); }
+.rg-confetti--b { background: var(--rg-spark-b); }
+.rg-confetti--c { background: var(--rg-spark-c); }
+.rg-confetti--d { background: var(--rg-paper); box-shadow: 0 0 0 0.75px var(--rg-paper-line); }
+.rg-confetti--note { width: 6px; height: 7px; }
+
 .rg-bubble {
   padding: 4px 8px;
   border: 1.5px solid #6366f1;

@@ -2315,76 +2315,225 @@ html:not([data-theme="dark"]) .theme-icon-dark {
     }
 }
 
-/* Scroll to Top Button */
+/* Scroll to Top Button: a small library chronograph. A card face with a
+   hairline, a bezel that fills as the page is read, and a blue dial that
+   opens from the centre on hover. The script only sets --read (0 to 1). */
 .scroll-to-top {
     position: fixed;
     bottom: 2rem;
     right: 2rem;
-    width: 48px;
-    height: 48px;
-    border-radius: var(--radius-pill);
-    background: radial-gradient(circle at 0% 0%, var(--color-accent), transparent 55%),
-                linear-gradient(135deg, var(--color-secondary-start), var(--color-secondary-end));
-    color: white;
+    width: 56px;
+    height: 56px;
+    padding: 0;
     border: none;
+    border-radius: 50%;
+    background: var(--color-card);
     cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: var(--shadow-soft);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1), 0 6px 14px rgba(15, 23, 42, 0.1), 0 18px 36px rgba(15, 23, 42, 0.1);
     z-index: 100;
     opacity: 0;
     visibility: hidden;
-    transition: opacity var(--transition-med), visibility var(--transition-med), transform var(--transition-fast), box-shadow var(--transition-fast);
-    outline: none;
-    padding: 0;
+    transform: translateY(12px) scale(0.9);
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity var(--transition-med), visibility var(--transition-med), transform var(--transition-med), box-shadow var(--transition-med);
 }
 
 .scroll-to-top.visible {
     opacity: 1;
     visibility: visible;
+    transform: none;
 }
 
-.scroll-to-top:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 10px 25px rgba(30, 58, 138, 0.4);
-    filter: brightness(1.1);
+/* the dial: clipped, so the colour and the arrow stay inside the hairline */
+.stt-face {
+    position: absolute;
+    inset: 5px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 50%;
+    isolation: isolate;
 }
 
-.scroll-to-top:active {
-    transform: translateY(-2px) scale(0.95);
+.stt-face::before,
+.stt-face::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+}
+
+.stt-face::before {
+    z-index: -1;
+    background: linear-gradient(135deg, var(--color-secondary-start), var(--color-secondary-end));
+    transform: scale(var(--dial, 0));
+    transition: transform var(--transition-med);
+}
+
+.stt-face::after {
+    border: 1px solid var(--hair, var(--color-border));
 }
 
 .scroll-to-top-icon {
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
+    overflow: visible;
     fill: none;
     stroke: currentColor;
-    stroke-width: 2.5;
+    stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
-    transition: transform var(--transition-fast);
+    color: var(--arrow, var(--color-primary));
+    transition: color var(--transition-fast);
+    animation: var(--loop, none) 0.6s ease-in-out;
 }
 
-.scroll-to-top:hover .scroll-to-top-icon {
-    transform: translateY(-2px);
+.stt-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    pointer-events: none;
 }
+
+.stt-ticks {
+    stroke: var(--color-muted);
+    stroke-width: 1.3;
+    stroke-dasharray: 0.16 0.84;
+    opacity: 0.4;
+}
+
+.stt-track {
+    stroke: var(--color-border);
+    stroke-width: 1.5;
+}
+
+.stt-read {
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: calc(1 - var(--read, 0));
+}
+
+.stt-from { stop-color: #1E3A8A; }
+.stt-mid { stop-color: #2563EB; }
+.stt-to { stop-color: #22D3EE; }
 
 [data-theme="dark"] .scroll-to-top {
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 18px rgba(0, 0, 0, 0.35), 0 18px 36px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] .stt-from { stop-color: #60A5FA; }
+[data-theme="dark"] .stt-mid { stop-color: #38BDF8; }
+[data-theme="dark"] .stt-to { stop-color: #A5F3FC; }
+
+.scroll-to-top.visible:focus-visible {
+    --dial: 1;
+    --arrow: #FFFFFF;
+    --hair: rgba(255, 255, 255, 0.3);
+    --loop: stt-loop;
+    transform: translateY(-3px);
+    box-shadow: 0 2px 4px rgba(30, 58, 138, 0.2), 0 12px 28px rgba(30, 58, 138, 0.34);
+}
+
+@media (hover: hover) {
+    .scroll-to-top.visible:hover {
+        --dial: 1;
+        --arrow: #FFFFFF;
+        --hair: rgba(255, 255, 255, 0.3);
+        --loop: stt-loop;
+        transform: translateY(-3px);
+        box-shadow: 0 2px 4px rgba(30, 58, 138, 0.2), 0 12px 28px rgba(30, 58, 138, 0.34);
+    }
+
+    /* drawn by CSS, so there is no text on the page for the reading ghost to avoid */
+    .scroll-to-top::after {
+        content: "Back to top";
+        position: absolute;
+        top: 50%;
+        right: calc(100% + 10px);
+        padding: 9px 14px;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-pill);
+        background: var(--color-card);
+        box-shadow: var(--shadow-soft);
+        color: var(--color-primary);
+        font: 600 14px/1 "Source Serif 4", Georgia, serif;
+        white-space: nowrap;
+        pointer-events: none;
+        opacity: 0;
+        transform: translate(8px, -50%);
+        transition: opacity var(--transition-med), transform var(--transition-med);
+    }
+
+    .scroll-to-top:hover::after,
+    .scroll-to-top:focus-visible::after {
+        opacity: 1;
+        transform: translate(0, -50%);
+    }
+}
+
+.scroll-to-top.visible:active {
+    transform: translateY(-1px) scale(0.95);
+}
+
+/* a click sends the arrow up and brings a new one in from below */
+.scroll-to-top.is-launch .scroll-to-top-icon path {
+    animation: stt-launch 0.55s cubic-bezier(0.5, 0, 0.2, 1);
+}
+
+@keyframes stt-loop {
+    45% { transform: translateY(-32px); }
+    46% { transform: translateY(32px); }
+}
+
+@keyframes stt-launch {
+    42% { transform: translateY(-35px); }
+    43% { transform: translateY(35px); }
 }
 
 @media (max-width: 768px) {
     .scroll-to-top {
         bottom: 1.5rem;
         right: 1.5rem;
-        width: 42px;
-        height: 42px;
+        width: 48px;
+        height: 48px;
+    }
+
+    .stt-face {
+        inset: 4px;
     }
 
     .scroll-to-top-icon {
-        width: 18px;
-        height: 18px;
+        width: 20px;
+        height: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .scroll-to-top,
+    .scroll-to-top.visible,
+    .scroll-to-top.visible:hover,
+    .scroll-to-top.visible:focus-visible,
+    .scroll-to-top.visible:active {
+        transform: none;
+    }
+
+    .scroll-to-top-icon,
+    .scroll-to-top .scroll-to-top-icon path {
+        animation: none;
+    }
+
+    .stt-face::before {
+        transition: none;
+    }
+
+    .scroll-to-top::after,
+    .scroll-to-top:hover::after,
+    .scroll-to-top:focus-visible::after {
+        transform: translate(0, -50%);
+        transition: none;
     }
 }
 /* ================================================================

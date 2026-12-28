@@ -77,7 +77,7 @@
   </script>
   <link rel="preload" href="view/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="view/css/resume-cursor-effect.css?v=20261217-2">
-  <link rel="stylesheet" href="view/css/design.css?v=20261224">
+  <link rel="stylesheet" href="view/css/design.css?v=20261228">
   <link rel="stylesheet" href="view/css/contact-upgrade.css?v=20261130">
   <link rel="stylesheet" href="view/css/real-world-projects.css?v=20261224">
   <link rel="stylesheet" href="view/css/education.css">
@@ -95,7 +95,7 @@
   <link rel="stylesheet" href="view/css/cert-scatter.css?v=20261225">
   <link rel="stylesheet" href="view/css/research-books.css?v=20261224b">
   <link rel="stylesheet" href="view/css/skill-blocks.css?v=20261224">
-  <link rel="stylesheet" href="view/css/reading-ghost.css?v=20261224">
+  <link rel="stylesheet" href="view/css/reading-ghost.css?v=20261228">
   <link rel="stylesheet" href="view/css/site-intro.css?v=20261224">
   <link rel="stylesheet" href="view/css/offline.css?v=20261225">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -741,17 +741,29 @@
   <script src="controller/letter-viewer.js?v=20261225"></script>
   <script src="controller/gallery.js"></script>
   <script src="controller/resume-cursor-effect.js?v=20261224"></script>
-  <script src="controller/scroll-to-top.js"></script>
+  <script src="controller/scroll-to-top.js?v=20261228"></script>
   <script src="controller/motion.js?v=20261224-3"></script>
-  <script src="controller/reading-ghost.js?v=20261224-2"></script>
+  <script src="controller/reading-ghost.js?v=20261228"></script>
   <!-- After motion.js and reading-ghost.js: the intro replaces the hero entrance and hands its ghost over. -->
   <script src="controller/site-intro.js?v=20261224"></script>
   <!-- Offline copy + update notice (sw.js). -->
   <script src="controller/offline.js?v=20261225"></script>
 
-  <button id="scroll-to-top" class="scroll-to-top" aria-label="Scroll to top">
-    <svg class="scroll-to-top-icon" viewBox="0 0 24 24">
-      <path d="M12 19V5M5 12l7-7 7 7" />
+  <button type="button" id="scroll-to-top" class="scroll-to-top" aria-label="Back to top">
+    <span class="stt-face">
+      <svg class="scroll-to-top-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M12 19V5M6 11l6-6 6 6" />
+      </svg>
+    </span>
+    <svg class="stt-ring" viewBox="0 0 56 56" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="stt-grad" x1="0" y1="0" x2="1" y2="1">
+          <stop class="stt-from" offset="0" /><stop class="stt-mid" offset="0.5" /><stop class="stt-to" offset="1" />
+        </linearGradient>
+      </defs>
+      <circle class="stt-ticks" cx="28" cy="28" r="24.1" pathLength="60" />
+      <circle class="stt-track" cx="28" cy="28" r="26.5" />
+      <circle class="stt-read" cx="28" cy="28" r="26.5" pathLength="1" stroke="url(#stt-grad)" transform="rotate(-90 28 28)" />
     </svg>
   </button>
 
