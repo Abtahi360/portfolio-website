@@ -153,7 +153,8 @@
   function pageImages() {
     var urls = [];
     Array.prototype.forEach.call(document.images, function (img) {
-      urls.push(img.currentSrc || img.src);
+      /* a late image not fetched yet may still report its blank placeholder */
+      urls.push(/^data:/.test(img.currentSrc || "") ? img.src : img.currentSrc || img.src);
     });
     Array.prototype.forEach.call(document.querySelectorAll("a[data-letter-preview]"), function (a) {
       var src = a.getAttribute("data-letter-preview");
@@ -222,5 +223,10 @@
   window.addEventListener("online", function () { dismissed.offline = false; render(); });
   render();
 
-  afterLoad(function () { idle(start); });
+  /* The snapshot is no part of opening the page: it waits for the late
+     images (controller/late-media.js). */
+  afterLoad(function () {
+    if (window.LateMedia) window.LateMedia.after(function () { idle(start); });
+    else idle(start);
+  });
 })();
