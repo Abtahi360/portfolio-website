@@ -24,10 +24,10 @@
         ? driveAssets.image(project.coverImage, 900)
         : project.coverImage;
       var coverHtml = project.coverImage
-        ? '<img src="' +
-        escHtml(coverSrc) +
-        (coverSrc !== project.coverImage ? '" referrerpolicy="no-referrer" data-local-src="' + escHtml(project.coverImage) : "") +
-        '" alt="' +
+        ? "<img " +
+        imageSrc(coverSrc) +
+        (coverSrc !== project.coverImage ? ' referrerpolicy="no-referrer" data-local-src="' + escHtml(project.coverImage) + '"' : "") +
+        ' alt="' +
         escHtml(project.title) +
         ' preview" loading="lazy">'
         : '<div class="rw-card-cover-placeholder">🚀</div>';
@@ -136,6 +136,11 @@
     } catch (e) { }
     window.location.href = "view/pages/project-detail.html?id=" + encodeURIComponent(id);
   };
+
+  /* Held back until after the page has loaded (controller/late-media.js). */
+  function imageSrc(url) {
+    return window.LateMedia ? window.LateMedia.attr(url) : 'src="' + escHtml(url) + '"';
+  }
 
   function escHtml(str) {
     if (str === null || str === undefined) return "";
