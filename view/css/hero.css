@@ -1,0 +1,393 @@
+/* ── Hero: name on the left, one dot per piece of work on the right ──
+   controller/hero-dots.js draws the dots from the data; the entrance is
+   in motion.css so that it can start with the first paint. */
+
+.hero {
+    padding: 24px 20px 28px;
+}
+
+.hero-inner {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    column-gap: 40px;
+    align-items: center;
+}
+
+.hero-right {
+    min-width: 0;
+}
+
+/* ── Left column ───────────────────────────────────────────── */
+.hero-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 14px 6px 12px;
+    margin-bottom: 18px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-border);
+    background: var(--color-card);
+    color: var(--color-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.hero-meta-dot {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #22C55E;
+    box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.16);
+}
+
+.hero-name {
+    font-size: clamp(40px, 6.2vw, 76px);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.04;
+    white-space: nowrap;
+    margin-bottom: 18px;
+}
+
+/* as wide as the name itself: the intros measure it */
+.hero-mask {
+    display: block;
+    width: max-content;
+    overflow: hidden;
+    padding: 0.04em 0.04em 0.1em 0;
+    margin: -0.04em 0 -0.1em;
+}
+
+.hero-mask > span {
+    display: block;
+}
+
+.hero-tagline {
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--color-muted);
+    max-width: 480px;
+    margin-bottom: 20px;
+}
+
+.hero-badges {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 4px;
+    font-size: 13.5px;
+    font-weight: 500;
+    margin-bottom: 28px;
+}
+
+.hero-badge {
+    padding: 0 14px;
+    border-left: 1px solid var(--color-border);
+    white-space: nowrap;
+}
+
+.hero-badge:first-child {
+    padding-left: 0;
+    border-left: 0;
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.hero-actions .btn-primary,
+.hero-actions .btn-ghost {
+    justify-content: center;
+    min-height: 42px;
+    padding: 0 18px;
+    white-space: nowrap;
+}
+
+.hero-actions .btn-primary {
+    border: 1px solid transparent;
+    background: linear-gradient(120deg, #1E3A8A, #2563EB);
+    color: #FFFFFF;
+    box-shadow: 0 12px 26px rgba(30, 58, 138, 0.28);
+}
+
+.hero-actions .btn-ghost {
+    border: 1px solid var(--color-border);
+    background: var(--color-card);
+}
+
+.hero-actions a:focus-visible {
+    outline: 2px solid var(--color-accent-text);
+    outline-offset: 3px;
+}
+
+.hero-ic {
+    flex: none;
+}
+
+/* ── Portrait and dots ─────────────────────────────────────── */
+.hero-orbit {
+    position: relative;
+    width: 100%;
+    max-width: 456px;
+    aspect-ratio: 1;
+    margin: 0 auto;
+}
+
+.hero-dots,
+.hero-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+
+/* one element per ring: the compositor turns it */
+.hero-ring {
+    animation: hero-spin 90s linear infinite;
+}
+
+.hero-ring--research {
+    animation-duration: 70s;
+}
+
+.hero-ring--certificates {
+    animation-duration: 120s;
+    animation-direction: reverse;
+}
+
+html[data-hero] .hero-ring {
+    animation-delay: 1.9s;   /* after the dots have glided in */
+}
+
+@keyframes hero-spin {
+    to { transform: rotate(360deg); }
+}
+
+.hero-ring circle {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hero-ring--projects circle { fill: #2563EB; }
+.hero-ring--research circle { fill: #22D3EE; }
+.hero-ring--certificates circle { fill: #93A9D1; }
+[data-theme="dark"] .hero-ring--certificates circle { fill: #64748B; }
+
+/* pointing at a number picks out its ring and holds it still */
+.hero-dots[data-focus] circle { opacity: 0.25; }
+
+.hero-dots[data-focus="projects"] .hero-ring--projects circle,
+.hero-dots[data-focus="research"] .hero-ring--research circle,
+.hero-dots[data-focus="certificates"] .hero-ring--certificates circle {
+    opacity: 1;
+    transform: scale(1.5);
+}
+
+.hero-dots[data-focus="projects"] .hero-ring--projects,
+.hero-dots[data-focus="research"] .hero-ring--research,
+.hero-dots[data-focus="certificates"] .hero-ring--certificates {
+    animation-play-state: paused;
+}
+
+.hero-profile {
+    position: absolute;
+    left: 21.875%;
+    top: 21.875%;
+    width: 56.25%;
+    height: 56.25%;
+    border-radius: 50%;
+    overflow: hidden;
+    background: linear-gradient(180deg, #E2E8F0, #F8FAFC);
+    box-shadow: 0 0 0 1px var(--color-border), var(--shadow-soft);
+}
+
+[data-theme="dark"] .hero-profile {
+    background: linear-gradient(180deg, #334155, #1E293B);
+}
+
+/* the cut-out is cropped at its right edge: shaped so that it reads as the arm */
+.hero-profile img {
+    position: absolute;
+    width: 122%;
+    max-width: none;
+    height: auto;
+    left: -6.5%;
+    bottom: -0.5%;
+    -webkit-clip-path: polygon(0 0, 100% 0, 100% 78%, 99.4% 85%, 98.4% 92%, 97% 100%, 0 100%);
+    clip-path: polygon(0 0, 100% 0, 100% 78%, 99.4% 85%, 98.4% 92%, 97% 100%, 0 100%);
+}
+
+/* ── The three numbers: each tile is the link ──────────────── */
+.hero-highlight-stat-row {
+    display: flex;
+    justify-content: center;
+    margin-top: 6px;
+}
+
+.hero-highlight-stat {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 132px;
+    min-height: 58px;
+    padding: 4px 16px;
+    border-left: 1px solid var(--color-border);
+}
+
+.hero-highlight-stat:first-child {
+    border-left: 0;
+}
+
+.hero-highlight-stat-number {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--color-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.hero-highlight-stat-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: var(--color-muted);
+    white-space: nowrap;
+}
+
+.hero-key {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.hero-key--projects { background: #2563EB; }
+.hero-key--research { background: #22D3EE; }
+.hero-key--certificates { background: #93A9D1; }
+[data-theme="dark"] .hero-key--certificates { background: #64748B; }
+
+.clickable-stat {
+    color: inherit;
+    text-decoration: none;
+    border-radius: 4px;
+    transition: color var(--transition-fast);
+}
+
+.clickable-stat::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.clickable-stat:focus-visible {
+    outline: 2px solid var(--color-accent-text);
+    outline-offset: 3px;
+}
+
+.hero-highlight-stat:hover .clickable-stat { color: var(--color-secondary-end); }
+[data-theme="dark"] .hero-highlight-stat:hover .clickable-stat { color: var(--color-accent); }
+
+/* ── Narrower ──────────────────────────────────────────────── */
+@media (max-width: 1060px) {
+    .hero-highlight-stat {
+        min-width: 0;
+        padding: 4px 12px;
+    }
+}
+
+@media (min-width: 961px) and (max-width: 1060px), (max-width: 600px) {
+    .hero-badges {
+        flex-direction: column;
+        row-gap: 0;
+    }
+
+    .hero-badge {
+        padding: 6px 0;
+        border-left: 0;
+        border-top: 1px solid var(--color-border);
+        white-space: normal;
+    }
+
+    .hero-badge:first-child {
+        padding-left: 0;
+        border-top: 0;
+    }
+}
+
+/* One column: status, name, portrait and numbers, then the words. */
+@media (max-width: 960px) {
+    .hero-inner {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 560px;
+    }
+
+    .hero-left { display: contents; }
+    .hero-meta { order: 1; justify-self: start; }
+    .hero-name { order: 2; }
+    .hero-right { order: 3; margin-bottom: 22px; }
+    .hero-tagline { order: 4; }
+    .hero-badges { order: 5; }
+    .hero-actions { order: 6; }
+}
+
+@media (max-width: 720px) {
+    .hero {
+        padding: 24px 16px 28px;
+    }
+
+    .hero-meta {
+        margin-bottom: 14px;
+        border-radius: 16px;
+    }
+
+    .hero-name {
+        font-size: clamp(38px, 13.6vw, 56px);
+        margin-bottom: 14px;
+    }
+
+    .hero-tagline {
+        font-size: 15px;
+    }
+
+    .hero-badges {
+        margin-bottom: 20px;
+    }
+
+    .hero-highlight-stat-row {
+        margin-top: 10px;
+    }
+
+    .hero-highlight-stat {
+        flex: 1;
+        padding: 4px;
+    }
+
+    .hero-highlight-stat-label {
+        display: block;
+        white-space: normal;
+        text-align: center;
+        line-height: 1.35;
+    }
+
+    .hero-key {
+        display: inline-block;
+        margin-right: 5px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-ring { animation: none; }
+    .hero-ring circle,
+    .clickable-stat { transition: none; }
+}

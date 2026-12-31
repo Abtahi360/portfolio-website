@@ -1,0 +1,128 @@
+/* ── Footer: the page lifts to show it ────────────────────────
+   controller/footer-lift.js adds .is-lifting to .page when the footer
+   fits under the nav bar: the footer then stays at the bottom of the
+   screen, beneath <main>, which scrolls away from it. */
+.footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 56px 20px 22px;
+  text-align: center;
+  background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 60%, #1E293B 100%);
+  color: #FFFFFF;
+}
+
+.main-end { height: 1px; margin-top: -1px; }
+
+.page.is-lifting .main {
+  position: relative;
+  z-index: 1;
+  background: var(--color-bg);
+  border-radius: 0 0 40px 40px;
+  box-shadow: 0 22px 44px rgba(2, 6, 23, 0.5);
+}
+
+.page.is-lifting .footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 0;
+}
+
+.footer-title {
+  font: 600 clamp(32px, 5vw, 58px)/1.15 "Source Serif 4", Georgia, serif;
+  margin-bottom: 8px;
+}
+
+.footer-mail {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  max-width: 100%;
+  padding: 0 22px;
+  margin-bottom: 20px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #0F172A;
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.footer-mail svg { flex: none; }
+.footer-mail:hover { background: #E2E8F0; }
+
+.footer-nav-links,
+.footer-social-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0 4px;
+}
+
+/* also .nav-link, so main.js scrolls and marks them like the bar's */
+.footer .footer-nav-link,
+.footer-social-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 9px;
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.footer .footer-nav-link:hover,
+.footer .footer-nav-link.active,
+.footer-social-btn:hover {
+  color: #FFFFFF;
+}
+/* main.js finds these by their social-* class, which contact-upgrade.css paints
+   as brand tiles: down here they stay plain, like the links above them */
+.footer .footer-social-btn {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.footer .footer-nav-link:hover,
+.footer .footer-social-btn:hover {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: none;
+}
+.footer .footer-nav-link::after { left: 9px; bottom: 6px; }
+.footer .footer-nav-link.active::after { width: calc(100% - 18px); }
+.footer-social-btn svg { flex: none; width: 15px; height: 15px; }
+
+.footer-copy {
+  width: 100%;
+  max-width: 1080px;
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.26);
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.footer a:focus-visible { outline: 2px solid #22D3EE; outline-offset: 2px; }
+
+@media (max-width: 720px) {
+  .footer { padding: 32px 14px 18px; gap: 8px; }
+  .page.is-lifting .main { border-radius: 0 0 24px 24px; }
+  .footer-mail { font-size: 13px; padding: 0 14px; gap: 8px; }
+  .footer .footer-nav-link,
+  .footer-social-btn { padding: 0 8px; font-size: 13px; }
+}
+
+@media (max-width: 370px) {
+  .footer-nav-links { gap: 0; }
+  .footer .footer-nav-link { padding: 0 6px; }
+  .footer .footer-nav-link::after { left: 6px; }
+  .footer .footer-nav-link.active::after { width: calc(100% - 12px); }
+  .footer-social-links { display: grid; grid-template-columns: auto auto; column-gap: 24px; justify-items: start; }
+}

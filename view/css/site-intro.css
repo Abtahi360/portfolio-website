@@ -14,10 +14,6 @@ html[data-intro] .hero * { transition: none !important; }
 html[data-intro] .hero-inner.fade-in { opacity: 1; transform: none; }
 html[data-intro] .scroll-to-top { visibility: hidden; }
 
-/* While the card's contents fly in one by one, a copy stands in for its surface. */
-.si-bare { background: none !important; border-color: transparent !important; box-shadow: none !important; }
-.si-plate { position: absolute; z-index: -1; pointer-events: none; }
-
 .si {
   --si-ink: #0f172a; --si-code: #334155; --si-tag: #2563eb; --si-attr: #7c4df5; --si-str: #0891b2; --si-caret: #c91ff0; --si-mute: #64748b;
   position: fixed;
