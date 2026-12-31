@@ -378,6 +378,7 @@
   function doLayout() {
     layoutQueued = false;
     if (grid.hidden) return;
+    grid.style.gridTemplateColumns = "";   /* measure what the stylesheet asks for */
     var cs = window.getComputedStyle(grid);
     var cols = cs.gridTemplateColumns.split(" ").filter(Boolean).length || 1;
     var gap = parseFloat(cs.columnGap) || 16;
@@ -385,23 +386,57 @@
     var width = grid.clientWidth;
     if (!width) return;
 
-    var colW = (width - gap * (cols - 1)) / cols;
     var featured = pickFeatured();
-    var nodes = grid.children;
-    var plan = [];
-    for (var i = 0; i < nodes.length; i++) {
-      var idx = parseInt(nodes[i].getAttribute("data-index"), 10);
-      var item = state.view[idx];
-      if (!item) continue;
-      var asp = aspectOf(item);
-      var span = cols >= 2 && (idx === featured || asp >= 1.8) ? 2 : 1;
-      var w = span * colW + (span - 1) * gap;
-      plan.push([nodes[i], span, Math.max(4, Math.ceil((w / asp + gap) / unit))]);
+    var list = Array.prototype.slice.call(grid.children).map(function (node) {
+      var idx = parseInt(node.getAttribute("data-index"), 10);
+      return { node: node, item: state.view[idx], lead: idx === featured };
+    }).filter(function (e) { return e.item; });
+    /* the lead takes the first two columns, while both are still empty */
+    list.sort(function (a, b) { return (b.lead ? 1 : 0) - (a.lead ? 1 : 0); });
+    var shapes = list.map(function (e) { var asp = aspectOf(e.item); return { asp: asp, wide: e.lead || asp >= 1.8 }; });
+    function tryWith(n) { return pack(shapes, n, (width - gap * (n - 1)) / n, gap, unit); }
+    var plan = tryWith(cols);
+    /* a few photos can leave a large blank under four columns: take three if they fill up clearly better */
+    if (cols > 3) {
+      var fewer = tryWith(cols - 1);
+      if (blank(plan, cols) - blank(fewer, cols - 1) > 0.08) {
+        plan = fewer;
+        grid.style.gridTemplateColumns = "repeat(" + (cols - 1) + ", minmax(0, 1fr))";
+      }
     }
-    plan.forEach(function (p) { /* writes only */
-      p[0].style.gridColumn = "span " + p[1];
-      p[0].style.gridRowEnd = "span " + p[2];
+    plan.forEach(function (p, i) { /* writes only */
+      list[i].node.style.gridColumn = p.col + 1 + " / span " + p.span;
+      list[i].node.style.gridRow = p.row + 1 + " / span " + p.rows;
     });
+  }
+
+  /* Every item goes to the lowest column and starts exactly where it ends,
+     so there is never a hole inside the grid. A wide one gets two columns
+     only if two neighbours are level at that lowest point: under a higher
+     pair it would strand the empty columns beside it. */
+  function pack(items, cols, colW, gap, unit) {
+    var ends = [], c;
+    for (c = 0; c < cols; c++) ends.push(0);
+    return items.map(function (it) {
+      var col = 0, span = 1, i;
+      for (i = 1; i < cols; i++) if (ends[i] < ends[col]) col = i;
+      if (it.wide) {
+        for (i = 0; i + 1 < cols; i++) {
+          if (ends[i] === ends[col] && ends[i + 1] === ends[col]) { col = i; span = 2; break; }
+        }
+      }
+      var w = span * colW + (span - 1) * gap;
+      var placed = { col: col, span: span, row: ends[col], rows: Math.max(4, Math.ceil((w / it.asp + gap) / unit)) };
+      for (i = col; i < col + span; i++) ends[i] = placed.row + placed.rows;
+      return placed;
+    });
+  }
+
+  /* the share of the grid's rectangle that stays empty, 0 to 1 */
+  function blank(plan, cols) {
+    var filled = 0, bottom = 0;
+    plan.forEach(function (p) { filled += p.span * p.rows; bottom = Math.max(bottom, p.row + p.rows); });
+    return bottom ? 1 - filled / (cols * bottom) : 0;
   }
 
   if ("ResizeObserver" in window) new ResizeObserver(layout).observe(grid);
