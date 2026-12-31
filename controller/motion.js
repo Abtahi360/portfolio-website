@@ -80,7 +80,7 @@
     ".research-grid > *, " +
     ".pub-list > .pub, " +
     ".skills-grid > *, " +
-    ".rw-grid > .rw-card";
+    ".fp > *";                 /* featured projects: the screen, then the index */
 
   /* Other Projects cards rise out of a slight backward lean (3D).
      Same function list at both ends so the browser interpolates the
@@ -114,6 +114,9 @@
         var el = hdr.querySelector(sel);
         if (el) hide(el, 550, 10);
       });
+      /* the pen stroke under a title is drawn once the title is there */
+      var title = hdr.querySelector(".section-title");
+      if (title) title.classList.add("ink-wait");
     }
 
     /* Grid / list cards */
@@ -132,6 +135,8 @@
         var el = hdr.querySelector(sel);
         if (el) show(el, i * 60, 550);
       });
+      var title = hdr.querySelector(".section-title");
+      if (title) { title.classList.add("ink-draw"); title.classList.remove("ink-wait"); }
     }
 
     /* Grid cards: stagger from CARD_WAIT offset, capped at MAX_STAG */

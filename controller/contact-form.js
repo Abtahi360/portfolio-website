@@ -130,25 +130,21 @@
       body:    body.toString()
     })
     .then(function(res) {
-      if (res.ok) {
-        showFeedback("success");
+      if (!res.ok) {
+        /* 4xx or 5xx: the message did not arrive, so say so and keep what was typed */
+        showFeedback("error","Message could not be sent. Please email me directly at abtahibinislam2018@gmail.com");
+        return;
+      }
+      var clear = function () {
         var form = $("contact-form");
         if (form) form.reset();
         var counter = $("char-count");
         if (counter) counter.textContent = "0";
-      } else {
-        // Non-200 from Netlify - still likely delivered; treat as success
-        // to avoid false "network error" messages on Netlify's edge network
-        if (res.status >= 400 && res.status < 500) {
-          showFeedback("error","Message could not be sent. Please email me directly at abtahibinislam2018@gmail.com");
-        } else {
-          showFeedback("success");
-          var form2 = $("contact-form");
-          if (form2) form2.reset();
-          var counter2 = $("char-count");
-          if (counter2) counter2.textContent = "0";
-        }
-      }
+      };
+      /* the letter (controller/letter-send.js); the plain banner without it */
+      if (window.LetterSend && window.LetterSend.send({ name: name.trim(), email: email.trim(), message: message.trim() }, clear)) return;
+      showFeedback("success");
+      clear();
     })
     .catch(function() {
       // Network failure - offer mailto fallback
