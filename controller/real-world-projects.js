@@ -1,134 +1,215 @@
+/* ── Featured projects: a big screen and an index ─────────────
+   One large 16:9 picture and the list of titles beside it; the chosen
+   title opens to its description, tags and links. It moves on by itself
+   while it is on screen and nobody is busy with it, and stops for good
+   as soon as the visitor picks a project. Data: realWorldProjects, any
+   number of entries.
+   ──────────────────────────────────────────────────────────── */
 (function () {
   "use strict";
 
+  var HOLD = 4500;                                /* ms on one project */
+  var EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
+
+  function icon(d, size) {
+    return '<svg width="' + (size || 15) + '" height="' + (size || 15) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + d + "</svg>";
+  }
+  var ICON = {
+    code: icon('<path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5"/>'),
+    live: icon('<path d="M14 4h6v6M20 4l-9 9M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>'),
+    details: icon('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+    star: icon('<path d="M12 3l2.8 5.700 6.200.9-4.500 4.400 1.100 6.200L12 17.300l-5.600 2.900 1.100-6.200L3 9.600l6.200-.9z"/>', 14),
+    fork: icon('<circle cx="12" cy="18" r="2.500"/><circle cx="6" cy="6" r="2.500"/><circle cx="18" cy="6" r="2.500"/><path d="M6 8.500V10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8.500M12 12v3.500"/>', 14),
+    pause: icon('<path d="M9 6v12M15 6v12"/>', 16),
+    play: icon('<path d="M8 5.500v13L19 12z"/>', 16),
+    picture: icon('<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.800"/><path d="M21 16l-5-5-8 8"/>', 40)
+  };
+
+  /* It moves on by itself only while nothing says otherwise. */
+  function mayPlay(s) {
+    return s.count > 1 && s.visible && !s.hidden && !s.hover && !s.focus && !s.paused && !s.chosen && !s.reduced;
+  }
+
+  function shot(project, i) {
+    var src = project.coverImage && typeof driveAssets !== "undefined"
+      ? driveAssets.image(project.coverImage, 1200)
+      : project.coverImage;
+    var inside = project.coverImage
+      ? "<img " + imageSrc(src) +
+        (src !== project.coverImage ? ' referrerpolicy="no-referrer" data-local-src="' + escHtml(project.coverImage) + '"' : "") +
+        ' alt="' + escHtml(project.title) + ' preview" loading="lazy">'
+      : '<div class="fp-blank">' + ICON.picture + "</div>";
+    return '<figure class="fp-shot' + (i ? "" : " is-on") + '">' + inside + "</figure>";
+  }
+
+  function link(url, label, svg, solid) {
+    return '<a class="fp-btn' + (solid ? " fp-btn--solid" : "") + '" href="' + escHtml(url) + '" target="_blank" rel="noopener">' + svg + label + "</a>";
+  }
+
+  function item(project, i) {
+    var buttons = "";
+    if (project.repoUrl) buttons += link(project.repoUrl, "Code", ICON.code, !buttons);
+    if (project.liveUrl) buttons += link(project.liveUrl, "Live Demo", ICON.live, !buttons);
+    buttons += '<button type="button" class="fp-btn fp-details' + (buttons ? "" : " fp-btn--solid") + '">' + ICON.details + "Details</button>";
+
+    var stats = "";
+    if (project.stars > 0) stats += '<span class="fp-stat">' + ICON.star + escHtml(project.stars) + '<span class="fp-sr"> stars</span></span>';
+    if (project.forks > 0) stats += '<span class="fp-stat">' + ICON.fork + escHtml(project.forks) + '<span class="fp-sr"> forks</span></span>';
+
+    var tags = (project.tags || []).map(function (t) { return "<li>" + escHtml(t) + "</li>"; }).join("");
+
+    return '<li class="fp-item' + (i ? "" : " is-on") + '">' +
+      '<button type="button" class="fp-title" id="fp-title-' + i + '" aria-expanded="' + (i ? "false" : "true") + '" aria-controls="fp-more-' + i + '">' + escHtml(project.title) + "</button>" +
+      '<div class="fp-more" id="fp-more-' + i + '" role="region" aria-labelledby="fp-title-' + i + '">' +
+      '<p class="fp-desc">' + escHtml(project.description) + "</p>" +
+      (tags ? '<ul class="fp-tags" aria-label="Technologies">' + tags + "</ul>" : "") +
+      '<div class="fp-btns">' + buttons + (stats ? '<span class="fp-stats">' + stats + "</span>" : "") + "</div></div>" +
+      '<i class="fp-progress" aria-hidden="true"><b></b></i></li>';
+  }
+
   function renderRealWorldProjects() {
-    var grid = document.getElementById("rw-projects-grid");
-    if (!grid) return;
+    var root = document.getElementById("rw-projects-grid");
+    if (!root) return;
     if (typeof realWorldProjects === "undefined" || !realWorldProjects.length) {
-      grid.closest(".rw-solutions-section") &&
-        (grid.closest(".rw-solutions-section").style.display = "none");
+      root.closest(".rw-solutions-section") &&
+        (root.closest(".rw-solutions-section").style.display = "none");
       return;
     }
+    var projects = realWorldProjects, count = projects.length;
 
-    grid.innerHTML = "";
+    root.innerHTML =
+      '<div class="fp-stage"><div class="fp-screen">' + projects.map(shot).join("") + "</div>" +
+      '<button type="button" class="fp-pause" hidden></button></div>' +
+      '<ol class="fp-index">' + projects.map(item).join("") + "</ol>";
 
-    realWorldProjects.forEach(function (project) {
-      var card = document.createElement("div");
-      card.className = "rw-card";
-      card.setAttribute("role", "button");
-      card.setAttribute("tabindex", "0");
-      card.setAttribute("aria-label", "View details for " + project.title);
+    var stage = root.querySelector(".fp-stage"), screen = root.querySelector(".fp-screen");
+    var list = root.querySelector(".fp-index"), pause = root.querySelector(".fp-pause");
+    var shots = root.querySelectorAll(".fp-shot"), items = root.querySelectorAll(".fp-item");
+    var calm = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+    var state = { count: count, visible: false, hidden: !!document.hidden, hover: false, focus: false, paused: false, chosen: false, reduced: !!(calm && calm.matches) };
+    var now = 0, bar = null, moves = [];
+    var canMove = typeof root.animate === "function";
 
-      // Cover image
-      var coverSrc = project.coverImage && typeof driveAssets !== "undefined"
-        ? driveAssets.image(project.coverImage, 900)
-        : project.coverImage;
-      var coverHtml = project.coverImage
-        ? "<img " +
-        imageSrc(coverSrc) +
-        (coverSrc !== project.coverImage ? ' referrerpolicy="no-referrer" data-local-src="' + escHtml(project.coverImage) + '"' : "") +
-        ' alt="' +
-        escHtml(project.title) +
-        ' preview" loading="lazy">'
-        : '<div class="rw-card-cover-placeholder">🚀</div>';
+    function animate(node, frames, options) {
+      var a = node.animate(frames, options);
+      moves.push(a);
+      return a;
+    }
 
-      // Tags
-      var tagsHtml = (project.tags || [])
-        .map(function (t) {
-          return '<span class="rw-tag">' + escHtml(t) + "</span>";
-        })
-        .join("");
+    /* the thin line under the open item is the clock */
+    function restart() {
+      if (bar) { bar.cancel(); bar = null; }
+      if (!canMove || state.chosen || state.reduced || count < 2) return;
+      bar = items[now].querySelector(".fp-progress b").animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: HOLD, easing: "linear", fill: "both" });
+      bar.onfinish = function () { show((now + 1) % count); };
+      if (!mayPlay(state)) bar.pause();
+    }
+    function sync() {
+      root.classList.toggle("is-still", state.chosen || state.reduced || count < 2);
+      pause.hidden = state.chosen || state.reduced || count < 2;
+      var word = state.paused ? "Play" : "Pause";
+      if (pause.getAttribute("data-word") !== word) {
+        pause.setAttribute("data-word", word);
+        pause.setAttribute("aria-label", word + " the featured projects");
+        pause.innerHTML = state.paused ? ICON.play : ICON.pause;
+      }
+      if (!bar) return;
+      if (state.chosen || state.reduced) { bar.cancel(); bar = null; }
+      else if (!mayPlay(state)) bar.pause();
+      else if (bar.playState === "paused") bar.play();
+    }
 
-      // Stat icons
-      var starSvg =
-        '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
-      var forkSvg =
-        '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M6 9v2a3 3 0 003 3h6a3 3 0 003-3V9"/></svg>';
+    function mark(i) {
+      for (var k = 0; k < count; k++) {
+        items[k].classList.toggle("is-on", k === i);
+        items[k].querySelector(".fp-title").setAttribute("aria-expanded", k === i ? "true" : "false");
+      }
+    }
 
-      var statsHtml =
-        '<span class="rw-card-stat">' +
-        starSvg +
-        " " +
-        (project.stars || 0) +
-        "</span>" +
-        '<span class="rw-card-stat">' +
-        forkSvg +
-        " " +
-        (project.forks || 0) +
-        "</span>";
+    function show(i) {
+      if (i === now) return;
+      /* the picture wipes the way the list is travelled */
+      var dir = i > now || (now === count - 1 && i === 0) ? 1 : -1;
+      var old = shots[now], next = shots[i];
+      moves.forEach(function (a) { a.cancel(); });
+      moves = [];
+      Array.prototype.forEach.call(shots, function (s) { s.classList.remove("is-on", "is-out"); });
+      old.classList.add("is-out");
+      next.classList.add("is-on");
+      mark(i);
+      now = i;
+      if (canMove && !state.reduced) {
+        animate(next, [{ clipPath: dir > 0 ? "inset(100% 0 0 0)" : "inset(0 0 100% 0)" }, { clipPath: "inset(0% 0 0% 0)" }], { duration: 900, easing: EASE });
+        if (old.firstElementChild) animate(old.firstElementChild, [{ transform: "translateY(0%)" }, { transform: "translateY(" + -4 * dir + "%)" }], { duration: 900, easing: EASE });
+        animate(items[i].querySelector(".fp-more"), [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 700, easing: EASE });
+      }
+      restart();
+      sync();
+    }
 
-      // Action buttons (stop propagation so they don't fire card click)
-      var repoBtn = project.repoUrl
-        ? '<a class="rw-btn rw-btn-ghost" href="' +
-        escHtml(project.repoUrl) +
-        '" target="_blank" rel="noopener" onclick="event.stopPropagation()">' +
-        '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>' +
-        " Code</a>"
-        : "";
+    /* The list keeps the height of its tallest state, so nothing below
+       it moves when another project opens. */
+    function reserve() {
+      var max = 0, k;
+      list.style.minHeight = "";
+      for (k = 0; k < count; k++) { mark(k); max = Math.max(max, list.offsetHeight); }
+      mark(now);
+      if (max) list.style.minHeight = max + "px";
+    }
 
-      var liveBtn =
-        project.liveUrl
-          ? '<a class="rw-btn rw-btn-ghost" href="' +
-          escHtml(project.liveUrl) +
-          '" target="_blank" rel="noopener" onclick="event.stopPropagation()">' +
-          '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>' +
-          " Live Demo</a>"
-          : "";
+    function openShown() { window.openRWDetail(projects[now].id); }
+    screen.addEventListener("click", openShown);
 
-      var detailBtn =
-        '<button class="rw-btn rw-btn-accent rw-detail-btn" data-id="' +
-        escHtml(project.id) +
-        '" onclick="event.stopPropagation(); openRWDetail(\'' +
-        escHtml(project.id) +
-        '\')">' +
-        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>' +
-        " Details</button>";
-
-      card.innerHTML =
-        '<div class="rw-card-cover">' +
-        coverHtml +
-        "</div>" +
-        '<div class="rw-card-body">' +
-        '<div class="rw-card-top">' +
-        '<div class="rw-card-name">' +
-        escHtml(project.title) +
-        "</div>" +
-        '<div class="rw-card-stats">' +
-        statsHtml +
-        "</div>" +
-        "</div>" +
-        '<p class="rw-card-desc">' +
-        escHtml(project.description) +
-        "</p>" +
-        '<div class="rw-card-tags">' +
-        tagsHtml +
-        "</div>" +
-        "</div>" +
-        '<div class="rw-card-footer">' +
-        repoBtn +
-        liveBtn +
-        detailBtn +
-        "</div>";
-
-      // Click on card body also opens detail
-      card.addEventListener("click", function () {
-        openRWDetail(project.id);
+    Array.prototype.forEach.call(items, function (li, i) {
+      li.querySelector(".fp-title").addEventListener("click", function () {
+        state.chosen = true;
+        show(i);
+        sync();
       });
-
-      card.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          openRWDetail(project.id);
-        }
-      });
-
-      grid.appendChild(card);
+      li.querySelector(".fp-details").addEventListener("click", function () { window.openRWDetail(projects[i].id); });
     });
+
+    pause.addEventListener("click", function () { state.paused = !state.paused; sync(); });
+
+    /* The pause button is left out of "hover" and "focus", or pressing
+       play would seem to do nothing. */
+    [screen, list].forEach(function (area) {
+      area.addEventListener("pointerenter", function (e) { if (e.pointerType !== "touch") { state.hover = true; sync(); } });
+      area.addEventListener("pointerleave", function () { state.hover = false; sync(); });
+      area.addEventListener("focusin", function () { state.focus = true; sync(); });
+      area.addEventListener("focusout", function (e) { state.focus = !!e.relatedTarget && (screen.contains(e.relatedTarget) || list.contains(e.relatedTarget)); sync(); });
+    });
+    document.addEventListener("visibilitychange", function () { state.hidden = document.hidden; sync(); });
+    if (calm && calm.addEventListener) calm.addEventListener("change", function () { state.reduced = calm.matches; restart(); sync(); });
+
+    /* on screen for the first time: the first picture wipes in */
+    var wipe = canMove && !state.reduced && typeof IntersectionObserver === "function";
+    if (wipe) root.classList.add("fp-wait");
+    if (typeof IntersectionObserver === "function") {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (wipe && e.isIntersecting && e.intersectionRatio >= 0.15) {
+            wipe = false;
+            root.classList.remove("fp-wait");
+            animate(shots[now], [{ clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0% 0 0 0)" }], { duration: 1000, easing: EASE });
+          }
+          var seen = e.isIntersecting && e.intersectionRatio >= 0.4;
+          if (seen !== state.visible) { state.visible = seen; sync(); }
+        });
+      }, { threshold: [0, 0.15, 0.4] }).observe(root);
+    }
+
+    var queued = 0;
+    window.addEventListener("resize", function () { clearTimeout(queued); queued = setTimeout(reserve, 150); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(reserve);
+    reserve();
+    restart();
+    sync();
   }
 
   /**
    * Navigate to the project detail page.
-   * Exposed globally so inline onclick can call it.
+   * Exposed globally: the Details buttons and the big picture use it.
    */
   window.openRWDetail = function (id) {
     try {
@@ -151,6 +232,8 @@
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
   }
+
+  window.FeaturedProjects = { mayPlay: mayPlay, HOLD: HOLD };
 
   // Run after DOM is ready
   if (document.readyState === "loading") {
