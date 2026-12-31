@@ -537,9 +537,10 @@
     </g></g></g></svg>`;
 
   const cfg = Object.assign({
-    perches: ".hero-card, .hero-actions a, .exp-face, .edu-slab__face, .rw-card, .xps-switch, .pub-filter-row, .sb-chip, .cs-hub, .contact-details, .contact-form-card, footer",
-    avoid: ".xp-card, .cert-card, .hero-card, .exp-face, .edu-slab__face, .rw-card, .contact-details, .contact-form-card",   /* never hover half over these */
-    scope: "main > *, footer, .scroll-to-top",
+    /* footer-lift.js marks the footer while the page still covers it: not a seat then */
+    perches: ".hero-meta, .hero-actions a, .exp-face, .edu-slab__face, .fp-screen, .xps-switch, .pub-filter-row, .sb-chip, .cs-hub, .contact-details, .contact-form-card, footer.is-uncovered",
+    avoid: ".xp-card, .cert-card, .hero-orbit, .hero-highlight-stat-row, .exp-face, .edu-slab__face, .fp-screen, .fp-index, .contact-details, .contact-form-card",   /* never hover half over these */
+    scope: "main > *, footer:not(.is-covered), .scroll-to-top",
     top: () => { const n = document.querySelector(".nav-shell"); return n ? n.getBoundingClientRect().bottom : 0; },
     floor: () => innerHeight,
     sizes: () => (innerWidth < 700 ? [56, 50] : [74, 66, 58])   /* a companion, not the subject: about one line of cards tall */
