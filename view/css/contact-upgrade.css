@@ -1,7 +1,6 @@
 /* ================================================================
-   CONTACT & FOOTER UPGRADE — contact-upgrade.css
-   Add this file to view/css/ and link it in index.html
-   AFTER design.css:
+   CONTACT UPGRADE — contact-upgrade.css
+   Linked in index.html after design.css. The footer is in footer.css.
    ================================================================ */
 
 
@@ -394,6 +393,9 @@
 }
 
 .form-footer-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 11px;
   color: var(--color-muted);
 }
@@ -409,175 +411,9 @@
 }
 
 
-/* ── FOOTER TOP ───────────────────────────────────────────── */
-
-.footer {
-  border-top: none;
-  padding: 0;
-  background: transparent;
-}
-
-.footer-top {
-  background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 60%, #1e293b 100%);
-  padding: 48px 20px 40px;
-}
-
-[data-theme="dark"] .footer-top {
-  background: linear-gradient(135deg, #020617 0%, #0f1f3d 60%, #0f172a 100%);
-}
-
-.footer-top-inner {
-  max-width: var(--max-width);
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 40px;
-  align-items: start;
-}
-
-/* brand column */
-.footer-brand-col {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.footer-logo-text {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #2563EB, #22D3EE);
-  color: #fff;
-  font-weight: 800;
-  font-size: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 4px;
-  letter-spacing: 0.04em;
-}
-
-.footer-brand-name {
-  font-size: 16px;
-  font-weight: 700;
-  color: #ffffff;
-}
-
-.footer-brand-tagline {
-  font-size: 12px;
-  color: rgba(255,255,255,0.55);
-  line-height: 1.5;
-}
-
-/* nav column */
-.footer-col-label {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: rgba(255,255,255,0.4);
-  font-weight: 700;
-  margin-bottom: 12px;
-}
-
-.footer-nav-links {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.footer-nav-link {
-  font-size: 13px;
-  color: rgba(255,255,255,0.65);
-  text-decoration: none;
-  transition: color 160ms ease;
-  cursor: pointer;
-}
-
-.footer-nav-link:hover { color: #22D3EE; }
-
-/* social column */
-.footer-social-links {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.footer-social-btn {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  color: rgba(255,255,255,0.65);
-  text-decoration: none;
-  padding: 6px 10px;
-  border-radius: 10px;
-  transition: background 160ms ease, color 160ms ease;
-  border: 1px solid transparent;
-}
-
-.footer-social-btn:hover {
-  color: #fff;
-  background: rgba(255,255,255,0.08);
-  border-color: rgba(255,255,255,0.1);
-}
-
-.footer-social-btn.social-github:hover  { color: #fff; }
-.footer-social-btn.social-linkedin:hover { color: #38bdf8; }
-.footer-social-btn.social-facebook:hover { color: #60a5fa; }
-
-
-/* ── FOOTER BOTTOM ────────────────────────────────────────── */
-
-.footer-bottom {
-  background: rgba(0,0,0,0.25);
-  border-top: 1px solid rgba(255,255,255,0.06);
-  padding: 14px 20px;
-}
-
-.footer-bottom-inner {
-  max-width: var(--max-width);
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  font-size: 12px;
-  color: rgba(255,255,255,0.4);
-}
-
-.footer-bottom-badges {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.footer-tech-badge {
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.1);
-  font-size: 10px;
-  color: rgba(255,255,255,0.5);
-  font-weight: 500;
-  letter-spacing: 0.04em;
-}
-
-
 /* ── RESPONSIVE ───────────────────────────────────────────── */
 
 @media (max-width: 768px) {
-  .footer-top-inner {
-    grid-template-columns: 1fr;
-    gap: 28px;
-  }
-
-  .footer-bottom-inner {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-  }
-
   .contact-social-row {
     gap: 8px;
   }
@@ -596,15 +432,6 @@
   color: #ffffff;
 }
 .social-researchgate:hover { background: #00B3A4; box-shadow: 0 8px 24px rgba(0, 204, 187, 0.4); }
-/* footer rows carry a text label: dark ink on ORCID green for contrast (≈9:1) */
-.footer-social-btn.social-orcid {
-  background: #A6CE39;
-  color: #13200A;
-  border-color: transparent;
-}
-.footer-social-btn.social-orcid:hover { background: #B5DA4E; color: #0B1405; }
-.footer-social-btn.social-orcid svg { width: 16px; height: 16px; }
-.footer-social-btn.social-researchgate:hover { color: #00CCBB; }
 .social-icon-btn:active { transform: translateY(-1px); box-shadow: none; }
 @media (max-width: 520px) {
   .social-icon-btn { width: 44px; height: 44px; }

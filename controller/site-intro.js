@@ -74,7 +74,7 @@
     meta: ['<|t:p| |a:class|=|q:"status"|>|x:Open to roles in Software Development|</|t:p|>', "<|t:p|>|x:Open to roles|</|t:p|>"],
     name: ["<|t:h1|>|x:Abtahi Islam|</|t:h1|>"],
     tagline: ["<|t:p|>|x:Aspiring Software Developer|</|t:p|>", "<|t:p|>|x:Software Developer|</|t:p|>"],
-    badges: ["<|t:ul|>|x:Spring Boot, ML/DL, Research|</|t:ul|>", "<|t:ul|>|x:Spring Boot, ML/DL|</|t:ul|>"],
+    badges: ["<|t:ul|>|x:Spring Boot, ML, Research|</|t:ul|>", "<|t:ul|>|x:Spring Boot, ML|</|t:ul|>"],
     actions: ['<|t:a| |a:href|=|q:"/resume"|>|x:View Resume|</|t:a|>', "<|t:a|>|x:View Resume|</|t:a|>"],
     photo: ['<|t:img| |a:src|=|q:"|x:profile.png|q:"| />'],
     stats: ["<|t:Stats| |a:data|={|x:projects, research|} />", "<|t:Stats|>|x:projects|</|t:Stats|>"],
@@ -83,22 +83,16 @@
   const INDENT = { tagline: 1, badges: 1, actions: 1 };
 
   INTROS.code = { dur: 3.9, make() {
-    const { W, H, add, put, origin } = stage, card = $(".hero-card"), narrow = W < 760;
-    const stacked = $(".hero-right").getBoundingClientRect().bottom <= $(".hero-left").getBoundingClientRect().top + 1;
+    const { W, H, add, put, origin } = stage, narrow = W < 760;
+    /* one column (view/css/hero.css): the left column has no box of its own then */
+    const stacked = getComputedStyle($(".hero-left")).display === "contents";
     const el = {
       meta: $(".hero-meta"), name: $(".hero-name"), tagline: $(".hero-tagline"), badges: $(".hero-badges"), actions: $(".hero-actions"),
       photo: $(".hero-profile"), stats: $(".hero-highlight-stat-row"), rest: null
     };
     const rest = below(), order = stacked
-      ? ["logo", "photo", "stats", "meta", "name", "tagline", "badges", "actions", "rest"]
+      ? ["logo", "meta", "name", "photo", "stats", "tagline", "badges", "actions", "rest"]
       : ["logo", "meta", "name", "tagline", "badges", "actions", "photo", "stats", "rest"];
-
-    /* the card's surface becomes its own element, so the contents can arrive separately */
-    const right = $(".hero-right"), plate = document.createElement("div"), rb = boxOf(right), cb = boxOf(card);
-    plate.className = "hero-card si-plate"; plate.setAttribute("aria-hidden", "true");
-    plate.style.cssText = `left:${cb.x - rb.x}px;top:${cb.y - rb.y}px;width:${cb.w}px;height:${cb.h}px`;
-    right.prepend(plate); card.classList.add("si-bare");
-    undo.push(() => { plate.remove(); card.classList.remove("si-bare"); });
 
     const L = logoBox(), logo = logoCopy(L.box), nav = $(".nav-shell"), realLogo = $(".nav-logo-img");
     const inside = (n) => (n.tagName === "H1" || n.tagName === "P" || n.classList.contains("hero-badges") || n.classList.contains("hero-actions") ? textBox(n) : boxOf(n));
@@ -127,8 +121,7 @@
       else { r.e = el[r.n]; r.g = inside(r.e); r.box = boxOf(r.e); }
       if (r.e) { const v = `${r.g.x - r.box.x}px ${r.g.y - r.box.y}px`; if (r.e === logo) logo.style.transformOrigin = v; else origin(r.e, v); }
     });
-    const late = [$(".hero-status-chip"), $(".hero-profile-ring"), ...document.querySelectorAll(".hero-highlight-label, .hero-highlight-pill-row")], orb = $(".hero-blur-orb");
-    origin(plate, stacked ? "50% 20%" : "22% 50%");
+    const late = [...document.querySelectorAll(".hero-ring")];   /* the dots round the portrait */
 
     return (t) => {
       const go = 1.72, typed = total * k(t, 0.1, 1.45, "linear");
@@ -147,10 +140,8 @@
         else if (r.e) put(r.e, (f.x - g.x) * (1 - p), (f.y - g.y) * (1 - p) + arc, mix(clamp(f.w / g.w, 0.12, 1.6), 1, p), k(p, 0.3, 0.68, "soft"));
       });
       const a = k(t, go + 0.15, go + 0.8, "out"); put(nav, 0, -nav.offsetHeight * (1 - a), 1, a); put(realLogo, 0, 0, 1, 0);
-      const c = k(t, go + 0.7, go + 1.35, "back"); put(plate, 0, 0, mix(0.5, 1, c), c * 1.4);
       late.forEach((e, i) => { const p = k(t, go + 1.1 + i * 0.06, go + 1.65 + i * 0.06, "out"); touched.add(e); e.style.opacity = p >= 1 ? "" : p; });
       rest.forEach((e) => { const p = k(t, go + 0.75, go + 1.6, "out"); put(e, 0, 70 * (1 - p), 1, p); });
-      if (orb) { touched.add(orb); orb.style.opacity = 0.9 * k(t, go + 0.6, go + 1.7); }
       const n = floor(clamp(typed - cur.at, 0, cur.chars));
       move(caret, cur.left + cur.w * n / cur.chars + 2, cur.y + (pitch - font * 1.22) / 2, 1, t < go - 0.1 && (t < 1.45 || sin(t * 26) > -0.2) ? 1 : 0);
     };
@@ -177,7 +168,7 @@
     logo.style.transformOrigin = `0 ${(L.box.h - L.box.w * ch / cw) / 2}px`;
     const parts = [".nav-shell", ".hero-meta", ".hero-name", ".hero-tagline", ".hero-badges", ".hero-actions", ".hero-card"].map($).concat(below()).map((e, i) => {
       const b = boxOf(e), sec = e.matches("section"); return { e, i, dx: sec || i === 0 ? 0 : (b.x + b.w / 2 - W / 2) * 0.35, dy: sec ? -70 : i === 0 ? 40 : (min(b.y + b.h / 2, H) - H / 2) * 0.35 };
-    }), orb = $(".hero-blur-orb"), glyph = max(13, min(19, W / 40));
+    }), glyph = max(13, min(19, W / 40));
 
     return (t) => {
       clear(); const q = k(t, 2.35, 3.35, "out"), cx = W / 2, cy = H / 2, flat = W > H ? 0.58 : 1;
@@ -191,7 +182,6 @@
       }
       const f = k(t, 2.3, 3.05); move(logo, lx * (1 - f), ly * (1 - f), mix(size, 1, f), k(t, 1.75, 2.15)); put(realLogo, 0, 0, 1, 0);
       parts.forEach((o) => { const a = 2.62 + o.i * 0.05, p = k(t, a, a + 0.6, "out"); put(o.e, -o.dx * (1 - p), -o.dy * (1 - p), o.dx ? mix(0.78, 1, p) : 1, p); });
-      if (orb) { touched.add(orb); orb.style.opacity = 0.9 * k(t, 2.7, 3.5); }
     };
   } };
 
@@ -214,7 +204,9 @@
     if (first[1] > H * 0.92) first = mid($(".nav-logo-img"), 0.5);
     /* the ghost hovers under the light, inside the screen */
     const under = ([x, y], way) => [clamp(x + way * G * 0.75 - G / 2, 6, W - G * 1.15), clamp(y + R * 0.75, H * 0.12, H - G * 1.02)];
-    const A = under(first, first[0] < W / 2 ? 1 : -1), B = under(second, -0.35), kx = W < 760 ? W - 34 : min(W - 60, boxOf($(".hero-card")).x + boxOf($(".hero-card")).w - 10), ky = clamp(H * 0.42, 190, 400);
+    const A = under(first, first[0] < W / 2 ? 1 : -1), B = under(second, -0.35), face = boxOf($(".hero-profile")), card = boxOf($(".hero-card")), ky = clamp(H * 0.42, 190, 400);
+    /* the cord hangs far enough out that the ghost, pulling it, is beside the portrait and not on it */
+    const kx = W < 760 ? W - 34 : min(W - 60, max(card.x + card.w - 10, face.x + face.w + G * 0.93));
     const C = [kx - G * 1.12, ky - G * 0.7];
     /* where the page's own ghost will read: this one flies there and the two change places */
     const mine = window.ReadingGhost, cardBox = boxOf($(".hero-card")), seat = mine && mine.seatNear ? mine.seatNear({ x: cardBox.x + cardBox.w * 0.88, y: cardBox.y }) : null;
